@@ -1,4 +1,4 @@
-use bb_record::{
+use brieftrial_record::{
     AgentConfiguration, Exchange, GenerationParameters, Message, Recorder, Recording, Request,
     Response, ToolCall, ToolDefinition, load, save,
 };
@@ -241,7 +241,7 @@ fn a_recording_stores_run_metadata_and_the_final_patch_and_loads_back_equal() {
         .expect("store final patch");
 
     let loaded = load(&path).expect("load recording");
-    assert_eq!(loaded.version, bb_record::VERSION);
+    assert_eq!(loaded.version, brieftrial_record::VERSION);
     assert_eq!(loaded.model, "scripted-model");
     assert_eq!(loaded.generation_parameters, sample_generation());
     assert_eq!(loaded.agent_configuration, sample_agent());
@@ -267,7 +267,7 @@ fn a_version_1_recording_still_loads() {
         .expect("request object")
         .remove("generation_parameters");
     let legacy = json!({
-        "format": "briefbench-recording",
+        "format": "brieftrial-recording",
         "version": 1,
         "exchanges": [{
             "request": request_json,
@@ -282,7 +282,7 @@ fn a_version_1_recording_still_loads() {
     .expect("write legacy recording");
 
     let loaded = load(&path).expect("version 1 still loads");
-    assert_eq!(loaded.format, "briefbench-recording");
+    assert_eq!(loaded.format, "brieftrial-recording");
     assert_eq!(loaded.version, 1);
     assert_eq!(loaded.model, "scripted-model");
     assert!(loaded.generation_parameters.is_empty());

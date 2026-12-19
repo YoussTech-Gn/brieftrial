@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn bb() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_bb"))
+fn brieftrial() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_brieftrial"))
 }
 
 fn repo_root() -> PathBuf {
@@ -16,16 +16,16 @@ fn fixture() -> PathBuf {
 
 #[test]
 fn missing_command_exits_nonzero_with_usage() {
-    let output = bb().output().expect("bb");
+    let output = brieftrial().output().expect("brieftrial");
     assert!(!output.status.success());
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("missing command"), "{err}");
-    assert!(err.contains("bb run"), "{err}");
+    assert!(err.contains("brieftrial run"), "{err}");
 }
 
 #[test]
 fn unknown_command_exits_nonzero() {
-    let output = bb().arg("serve").output().expect("bb");
+    let output = brieftrial().arg("serve").output().expect("brieftrial");
     assert!(!output.status.success());
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("unknown command serve"), "{err}");
@@ -33,7 +33,7 @@ fn unknown_command_exits_nonzero() {
 
 #[test]
 fn run_refuses_a_live_model_name() {
-    let output = bb()
+    let output = brieftrial()
         .args([
             "run",
             "--task",
@@ -41,14 +41,14 @@ fn run_refuses_a_live_model_name() {
             "--condition",
             "baseline",
             "--out",
-            "/tmp/bb-cli-live-refused",
+            "/tmp/brieftrial-cli-live-refused",
             "--model",
             "live",
             "--task-revision",
             "test-rev",
         ])
         .output()
-        .expect("bb");
+        .expect("brieftrial");
     assert!(!output.status.success());
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("no live model call"), "{err}");
@@ -58,7 +58,7 @@ fn run_refuses_a_live_model_name() {
 fn run_replay_and_compare_on_the_first_fixture() {
     let root = tempfile_dir();
     let run_out = root.join("run");
-    let run = bb()
+    let run = brieftrial()
         .args([
             "run",
             "--task",
@@ -71,7 +71,7 @@ fn run_replay_and_compare_on_the_first_fixture() {
             "test-rev",
         ])
         .output()
-        .expect("bb run");
+        .expect("brieftrial run");
     assert!(
         run.status.success(),
         "run failed: {}",
@@ -88,7 +88,7 @@ fn run_replay_and_compare_on_the_first_fixture() {
     let replay_a = root.join("replay-a");
     let replay_b = root.join("replay-b");
     for out in [&replay_a, &replay_b] {
-        let replay = bb()
+        let replay = brieftrial()
             .args([
                 "replay",
                 "--recording",
@@ -103,7 +103,7 @@ fn run_replay_and_compare_on_the_first_fixture() {
                 "test-rev",
             ])
             .output()
-            .expect("bb replay");
+            .expect("brieftrial replay");
         assert!(
             replay.status.success(),
             "replay failed: {}",
@@ -111,14 +111,14 @@ fn run_replay_and_compare_on_the_first_fixture() {
         );
     }
 
-    let compare = bb()
+    let compare = brieftrial()
         .args([
             "compare",
             replay_a.join("report.json").to_str().unwrap(),
             replay_b.join("report.json").to_str().unwrap(),
         ])
         .output()
-        .expect("bb compare");
+        .expect("brieftrial compare");
     assert!(
         compare.status.success(),
         "compare failed: {}",
@@ -137,7 +137,7 @@ fn run_replay_and_compare_on_the_first_fixture() {
 fn replay_stops_when_the_context_file_changes() {
     let root = tempfile_dir();
     let run_out = root.join("run");
-    let run = bb()
+    let run = brieftrial()
         .args([
             "run",
             "--task",
@@ -150,7 +150,7 @@ fn replay_stops_when_the_context_file_changes() {
             "test-rev",
         ])
         .output()
-        .expect("bb run");
+        .expect("brieftrial run");
     assert!(
         run.status.success(),
         "run failed: {}",
@@ -164,7 +164,7 @@ fn replay_stops_when_the_context_file_changes() {
     text.push_str("\nChanged instruction.\n");
     fs::write(&context, text).expect("write context");
 
-    let replay = bb()
+    let replay = brieftrial()
         .args([
             "replay",
             "--recording",
@@ -179,7 +179,7 @@ fn replay_stops_when_the_context_file_changes() {
             "test-rev",
         ])
         .output()
-        .expect("bb replay");
+        .expect("brieftrial replay");
     assert!(!replay.status.success());
     let err = String::from_utf8_lossy(&replay.stderr);
     assert!(err.contains("replay stopped at turn"), "{err}");
@@ -190,7 +190,7 @@ fn replay_stops_when_the_context_file_changes() {
 
 fn tempfile_dir() -> PathBuf {
     let path = std::env::temp_dir().join(format!(
-        "bb-cli-test-{}-{}",
+        "brieftrial-cli-test-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -262,7 +262,7 @@ fn default_task_revision_ignores_commits_outside_the_task() {
     let fixture_commit = git(&repo, &["rev-parse", "HEAD"]);
 
     let run_out = root.join("run");
-    let run = bb()
+    let run = brieftrial()
         .args([
             "run",
             "--task",
@@ -273,7 +273,7 @@ fn default_task_revision_ignores_commits_outside_the_task() {
             run_out.to_str().unwrap(),
         ])
         .output()
-        .expect("bb run");
+        .expect("brieftrial run");
     assert!(
         run.status.success(),
         "run failed: {}",
@@ -287,7 +287,7 @@ fn default_task_revision_ignores_commits_outside_the_task() {
     git(&repo, &["commit", "-q", "-m", "unrelated"]);
 
     let replay_out = root.join("replay");
-    let replay = bb()
+    let replay = brieftrial()
         .args([
             "replay",
             "--recording",
@@ -300,21 +300,21 @@ fn default_task_revision_ignores_commits_outside_the_task() {
             replay_out.to_str().unwrap(),
         ])
         .output()
-        .expect("bb replay");
+        .expect("brieftrial replay");
     assert!(
         replay.status.success(),
         "replay failed: {}",
         String::from_utf8_lossy(&replay.stderr)
     );
 
-    let compare = bb()
+    let compare = brieftrial()
         .args([
             "compare",
             run_out.join("report.json").to_str().unwrap(),
             replay_out.join("report.json").to_str().unwrap(),
         ])
         .output()
-        .expect("bb compare");
+        .expect("brieftrial compare");
     let compare_stdout = String::from_utf8_lossy(&compare.stdout);
     assert!(
         compare_stdout.contains("stable results match: yes"),

@@ -6,13 +6,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use bb_record::{
+use brieftrial_record::{
     AgentConfiguration, GenerationParameters, Message, Recorder, Request, Response, ToolCall,
     ToolDefinition,
 };
-use bb_replay::Replay;
-use bb_report::{Condition, Outcome, Report, RunRecord, StableResult, content_hash};
-use bb_runner::{ModelResponse, ScriptedModel, Task, protocol, run_task};
+use brieftrial_replay::Replay;
+use brieftrial_report::{Condition, Outcome, Report, RunRecord, StableResult, content_hash};
+use brieftrial_runner::{ModelResponse, ScriptedModel, Task, protocol, run_task};
 use serde::Deserialize;
 
 fn main() -> ExitCode {
@@ -174,7 +174,7 @@ fn cmd_replay(args: &[String]) -> Result<(), String> {
 
     let started = rfc3339_now();
     let start = SystemTime::now();
-    let recording = bb_record::load(&recording_path).map_err(|error| error.to_string())?;
+    let recording = brieftrial_record::load(&recording_path).map_err(|error| error.to_string())?;
     let mut replay = Replay::new(recording.clone()).map_err(|error| error.to_string())?;
 
     let tools = if let Some(first) = recording.exchanges.first() {
@@ -213,7 +213,7 @@ fn cmd_replay(args: &[String]) -> Result<(), String> {
     let snapshot = tempfile_dir()?;
     copy_dir(&fixture.workspace, &snapshot)?;
     let verification =
-        bb_runner::apply_and_verify(&snapshot, &recording.final_patch, &fixture.verifier)
+        brieftrial_runner::apply_and_verify(&snapshot, &recording.final_patch, &fixture.verifier)
             .map_err(|error| error.to_string())?;
     let _ = fs::remove_dir_all(&snapshot);
     let outcome_kind = verification_outcome(Some(&verification))?;
@@ -420,7 +420,9 @@ fn to_record_response(response: &ModelResponse) -> Response {
     }
 }
 
-fn verification_outcome(verification: Option<&bb_runner::Verification>) -> Result<Outcome, String> {
+fn verification_outcome(
+    verification: Option<&brieftrial_runner::Verification>,
+) -> Result<Outcome, String> {
     let Some(verification) = verification else {
         return Ok(Outcome::Error);
     };
@@ -493,14 +495,14 @@ fn read_to_string(path: &Path) -> Result<String, String> {
 }
 
 fn build_agent() -> Result<PathBuf, String> {
-    if let Ok(path) = env::var("BB_AGENT_BIN") {
+    if let Ok(path) = env::var("BRIEFTRIAL_AGENT_BIN") {
         let path = PathBuf::from(path);
         if path.is_file() {
             return Ok(path);
         }
         return Err(text::cannot_read(
             &path.display().to_string(),
-            "BB_AGENT_BIN is not a file",
+            "BRIEFTRIAL_AGENT_BIN is not a file",
         ));
     }
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../runner/Cargo.toml");
@@ -527,7 +529,7 @@ fn build_agent() -> Result<PathBuf, String> {
 
 fn tempfile_dir() -> Result<PathBuf, String> {
     let path = env::temp_dir().join(format!(
-        "bb-cli-{}-{}",
+        "brieftrial-cli-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

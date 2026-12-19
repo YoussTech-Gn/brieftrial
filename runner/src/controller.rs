@@ -233,7 +233,7 @@ struct SocketDir {
 impl SocketDir {
     fn create() -> Result<Self, Error> {
         let path = std::env::temp_dir().join(format!(
-            "bb-runner-{}-{}",
+            "brieftrial-runner-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

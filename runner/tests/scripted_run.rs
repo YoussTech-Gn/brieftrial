@@ -2,7 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use bb_runner::{ModelResponse, ScriptedModel, Task, ToolCall, run_task};
+use brieftrial_runner::{ModelResponse, ScriptedModel, Task, ToolCall, run_task};
 use serde_json::json;
 
 fn build_agent() -> PathBuf {
@@ -75,7 +75,7 @@ fn a_scripted_model_run_writes_the_file_the_model_asked_for() {
     let linked = second.messages.iter().any(|message| {
         matches!(
             message,
-            bb_runner::Message::Tool { call_id, content }
+            brieftrial_runner::Message::Tool { call_id, content }
                 if call_id == "call-write" && content == "written"
         )
     });

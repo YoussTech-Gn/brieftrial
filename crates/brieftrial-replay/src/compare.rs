@@ -1,6 +1,6 @@
 use std::fmt;
 
-use bb_record::{GenerationParameters, Message, Request, ToolLink};
+use brieftrial_record::{GenerationParameters, Message, Request, ToolLink};
 
 use crate::error::Mismatch;
 

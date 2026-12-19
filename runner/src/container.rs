@@ -25,7 +25,7 @@ impl Container {
                 "-v",
                 &format!("{}:/work", workspace.display()),
                 "-v",
-                &format!("{}:/run/briefbench", socket_dir.display()),
+                &format!("{}:/run/brieftrial", socket_dir.display()),
                 "-v",
                 &format!("{}:/agent:ro", agent_bin.display()),
                 "-w",
@@ -103,7 +103,7 @@ impl Drop for Container {
 
 /// Lists the filesystem visible inside `container`, including bind mounts.
 pub fn list_visible_files(container: &Container) -> Result<Vec<String>, Error> {
-    let mounts = container.exec(&["find", "/work", "/agent", "/run/briefbench"])?;
+    let mounts = container.exec(&["find", "/work", "/agent", "/run/brieftrial"])?;
     let root = container.exec(&["find", "/", "-xdev"])?;
     let mut paths: Vec<String> = mounts
         .lines()

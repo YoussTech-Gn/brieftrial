@@ -1,10 +1,10 @@
-# briefbench
+# BriefTrial
 
-**Does the instruction file you give a coding agent actually help? briefbench measures it, and anyone can replay the result offline for free.**
+**Does the instruction file you give a coding agent actually help? BriefTrial measures it, and anyone can replay the result offline for free.**
 
 ## Why it exists
 
-Teams write files like `AGENTS.md` to guide coding agents, then edit them on gut feeling. Nobody can show whether a section helps, and live model runs are too costly to repeat for every check. briefbench turns that guess into a test you can rerun.
+Teams write files like `AGENTS.md` to guide coding agents, then edit them on gut feeling. Nobody can show whether a section helps, and live model runs are too costly to repeat for every check. BriefTrial turns that guess into a test you can rerun.
 
 ## What it does
 
@@ -19,17 +19,17 @@ You need Rust 1.85 or newer, Docker, the `x86_64-unknown-linux-musl` target and 
 
 ```sh
 rustup target add x86_64-unknown-linux-musl
-cargo build -p bb-cli
+cargo build -p brieftrial-cli
 ```
 
 Run the first task, replay it twice, and compare:
 
 ```sh
 WORKDIR=$(mktemp -d)
-target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/run"
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/a"
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/b"
-target/debug/bb compare "$WORKDIR/a/report.json" "$WORKDIR/b/report.json"
+target/debug/brieftrial run --task tasks/001 --condition baseline --out "$WORKDIR/run"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/a"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/b"
+target/debug/brieftrial compare "$WORKDIR/a/report.json" "$WORKDIR/b/report.json"
 ```
 
 You should see `outcome: pass`, the same `stable hash` three times, and `stable results match: yes`.
@@ -37,12 +37,12 @@ You should see `outcome: pass`, the same `stable hash` three times, and `stable 
 Now replay that recording with one section of the instruction file removed:
 
 ```sh
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/edited"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/edited"
 ```
 
 It stops with `replay stopped at turn 0: context differs (context)`. The harness noticed the change.
 
-Run `target/debug/bb` with no arguments to see every option.
+Run `target/debug/brieftrial` with no arguments to see every option.
 
 ## Status
 
@@ -57,10 +57,10 @@ Early. The harness works end to end. The experiment itself has not started.
 
 **Not yet**
 
-- No live model has been run. Every run so far uses a scripted fake model, and `bb run` refuses a live model name. The model and spending cap are still open decisions.
+- No live model has been run. Every run so far uses a scripted fake model, and `brieftrial run` refuses a live model name. The model and spending cap are still open decisions.
 - There is one task. One task cannot show whether an instruction section matters.
 - The turn limit and time limit are recorded as `0` and are not yet stored in the task.
-- `bb compare` prints `stable results match: no` when results differ, but still exits `0`.
+- `brieftrial compare` prints `stable results match: no` when results differ, but still exits `0`.
 
 ## How it is tested
 
@@ -82,10 +82,10 @@ tasks/001/scripts/check_fixture.sh
 ## Project layout
 
 ```text
-crates/bb-cli      the bb command: run, replay, compare
-crates/bb-record   saves model exchanges, settings and the final patch
-crates/bb-replay   serves a recording and reports the first difference
-crates/bb-report   the stable result (hashed) and the run record (time, spend)
+crates/brieftrial-cli      the brieftrial command: run, replay, compare
+crates/brieftrial-record   saves model exchanges, settings and the final patch
+crates/brieftrial-replay   serves a recording and reports the first difference
+crates/brieftrial-report   the stable result (hashed) and the run record (time, spend)
 runner/            isolated task container and clean verification
 tasks/001/         first task, with hidden checker and reference fix
 docs/              experiment contract, design, harness check, task list

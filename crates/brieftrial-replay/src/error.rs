@@ -35,9 +35,9 @@ pub enum Error {
     Exhausted { turn: usize },
     /// The request or the recording is internally inconsistent, for example a
     /// tool result that names no call. Replay does not advance.
-    Invalid(bb_record::Error),
+    Invalid(brieftrial_record::Error),
     /// Reading the recording failed.
-    Load(bb_record::Error),
+    Load(brieftrial_record::Error),
 }
 
 impl fmt::Display for Error {

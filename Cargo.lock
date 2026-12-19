@@ -3,53 +3,6 @@
 version = 4
 
 [[package]]
-name = "bb-cli"
-version = "0.0.0"
-dependencies = [
- "bb-record",
- "bb-replay",
- "bb-report",
- "bb-runner",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "bb-record"
-version = "0.0.0"
-dependencies = [
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "bb-replay"
-version = "0.0.0"
-dependencies = [
- "bb-record",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "bb-report"
-version = "0.0.0"
-dependencies = [
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "bb-runner"
-version = "0.0.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -62,6 +15,53 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88"
 dependencies = [
  "hybrid-array",
+]
+
+[[package]]
+name = "brieftrial-cli"
+version = "0.0.0"
+dependencies = [
+ "brieftrial-record",
+ "brieftrial-replay",
+ "brieftrial-report",
+ "brieftrial-runner",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "brieftrial-record"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "brieftrial-replay"
+version = "0.0.0"
+dependencies = [
+ "brieftrial-record",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "brieftrial-report"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "brieftrial-runner"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

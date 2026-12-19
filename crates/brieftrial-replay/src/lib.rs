@@ -10,7 +10,7 @@
 //! added or missing parameter stops replay and the mismatch names it. The agent
 //! configuration is not part of a request and is not compared here.
 //!
-//! Request IDs and harness timestamps are not fields of [`bb_record::Request`],
+//! Request IDs and harness timestamps are not fields of [`brieftrial_record::Request`],
 //! so they take no part in matching. They are the only fields the contract
 //! ignores, so two others are compared on purpose:
 //!

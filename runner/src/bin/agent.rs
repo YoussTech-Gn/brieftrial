@@ -8,7 +8,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::path::{Component, Path, PathBuf};
 
-use bb_runner::protocol::{Message, ModelRequest, ModelResponse, ToolCall, task_tools};
+use brieftrial_runner::protocol::{Message, ModelRequest, ModelResponse, ToolCall, task_tools};
 
 fn main() {
     if let Err(error) = run() {
@@ -25,7 +25,7 @@ fn run() -> Result<(), String> {
         .trim()
         .to_owned();
 
-    let stream = UnixStream::connect("/run/briefbench/controller.sock")
+    let stream = UnixStream::connect("/run/brieftrial/controller.sock")
         .map_err(|error| format!("cannot reach the host controller: {error}"))?;
     let mut reader = BufReader::new(
         stream

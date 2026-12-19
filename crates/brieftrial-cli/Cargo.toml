@@ -1,5 +1,5 @@
 [package]
-name = "bb-cli"
+name = "brieftrial-cli"
 version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
@@ -7,18 +7,18 @@ license.workspace = true
 publish = false
 
 [[bin]]
-name = "bb"
+name = "brieftrial"
 path = "src/main.rs"
 
 [lints]
 workspace = true
 
 [dependencies]
-bb-record = { path = "../bb-record" }
-bb-replay = { path = "../bb-replay" }
-bb-report = { path = "../bb-report" }
+brieftrial-record = { path = "../brieftrial-record" }
+brieftrial-replay = { path = "../brieftrial-replay" }
+brieftrial-report = { path = "../brieftrial-report" }
 # The runner is its own workspace. The command line calls it; it does not
 # change it.
-bb-runner = { path = "../../runner" }
+brieftrial-runner = { path = "../../runner" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"

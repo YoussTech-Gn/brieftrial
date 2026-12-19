@@ -1,7 +1,7 @@
 use std::fs;
 use std::process::Command;
 
-use bb_runner::{Container, MODEL_ACCESS, prepare_workspace};
+use brieftrial_runner::{Container, MODEL_ACCESS, prepare_workspace};
 
 #[test]
 fn model_access_is_the_host_side_controller() {
@@ -46,7 +46,7 @@ fn the_agent_filesystem_contains_no_verifier_file() {
             "find",
             "/work",
             "/agent",
-            "/run/briefbench",
+            "/run/brieftrial",
         ])
         .output()
         .expect("list the mounted filesystem the agent can see");

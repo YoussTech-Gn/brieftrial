@@ -3,7 +3,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use bb_runner::{
+use brieftrial_runner::{
     Container, ModelResponse, ScriptedModel, Task, ToolCall, prepare_workspace, run_task,
 };
 use serde_json::json;

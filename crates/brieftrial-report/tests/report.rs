@@ -1,11 +1,11 @@
 //! Written from docs/contract.md (Stable result) and task BB-4.
 
-use bb_report::{
+use brieftrial_report::{
     Condition, Error, Outcome, Report, RunRecord, StableResult, content_hash, is_content_hash,
 };
 
 const CONTEXT: &[u8] = b"# Rules\n\nRun the tests before you finish.\n";
-const RECORDING: &[u8] = b"{\"format\":\"briefbench-recording\"}";
+const RECORDING: &[u8] = b"{\"format\":\"brieftrial-recording\"}";
 
 fn stable_with_context(context: &[u8]) -> StableResult {
     StableResult::new(

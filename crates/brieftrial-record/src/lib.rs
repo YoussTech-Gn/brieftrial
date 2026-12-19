@@ -19,7 +19,7 @@ pub use recorder::Recorder;
 pub use store::{load, save};
 
 /// Format name written into every recording file.
-pub const FORMAT: &str = "briefbench-recording";
+pub const FORMAT: &str = "brieftrial-recording";
 
 /// Format version written into every recording file.
 pub const VERSION: u32 = 2;

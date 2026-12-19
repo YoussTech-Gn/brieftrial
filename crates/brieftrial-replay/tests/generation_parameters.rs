@@ -3,10 +3,10 @@
 //! The contract lists generation parameters between the model and the context
 //! text as a field that decides a match.
 
-use bb_record::{
+use brieftrial_record::{
     Exchange, GenerationParameters, Message, Recording, Request, Response, ToolDefinition, save,
 };
-use bb_replay::{Error, Field, Replay};
+use brieftrial_replay::{Error, Field, Replay};
 use serde_json::{Value, json};
 
 fn params(pairs: &[(&str, Value)]) -> GenerationParameters {
@@ -63,14 +63,14 @@ fn replay_of(parameters: GenerationParameters) -> Replay {
     Replay::new(recording(request(parameters))).expect("recording is valid")
 }
 
-fn mismatch(error: Error) -> bb_replay::Mismatch {
+fn mismatch(error: Error) -> brieftrial_replay::Mismatch {
     match error {
         Error::Mismatch(m) => m,
         other => panic!("expected a mismatch, got {other}"),
     }
 }
 
-fn serve_changed(changed: GenerationParameters) -> bb_replay::Mismatch {
+fn serve_changed(changed: GenerationParameters) -> brieftrial_replay::Mismatch {
     let mut replay = replay_of(recorded_params());
     mismatch(
         replay

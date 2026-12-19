@@ -11,23 +11,23 @@ Paths: `docs/contract.md`, `docs/DESIGN.md`, `README.md`
 Accepted when: the contract and design no longer list the first fixture's source as pending, name `tasks/001/` with its repository, license and task commit, and leave the model, spend ceiling, N and k pending.
 
 ## BB-2 Recording format and recorder
-Paths: `crates/bb-record`
+Paths: `crates/brieftrial-record`
 Accepted when: a recorded exchange round-trips through storage unchanged, and the stored request keeps the link between each tool call and its result.
 
 ## BB-2b Generation parameters and agent configuration in the recording
-Paths: `crates/bb-record`
+Paths: `crates/brieftrial-record`
 Accepted when: a recording stores the model identifier, generation parameters, agent configuration and final patch, and loads back equal.
 
 ## BB-3 Replay engine
-Paths: `crates/bb-replay`
+Paths: `crates/brieftrial-replay`
 Accepted when: replay serves recorded model responses and tool results, nothing runs live, and a changed request field listed in `docs/contract.md` stops replay at that turn and names the field. Request IDs and timestamps created by the harness do not cause a mismatch.
 
 ## BB-3b Match generation parameters
-Paths: `crates/bb-replay`
+Paths: `crates/brieftrial-replay`
 Accepted when: a changed generation parameter in a request stops replay at that turn and names the field, using the parameters BB-2b records.
 
 ## BB-4 Stable result and run record
-Paths: `crates/bb-report`
+Paths: `crates/brieftrial-report`
 Accepted when: two replays of one recording produce byte-identical stable results while their run records differ in timing; the hash is SHA-256 over canonical JSON of the fields in `docs/contract.md`; no timing, spend or harness-version field enters it. Outcome is one of pass, fail, error.
 
 ## BB-5 Isolated task runner
@@ -44,10 +44,10 @@ Accepted when: the CI job runs fmt, clippy and tests for `runner/`, and its log 
 
 ## BB-5d Run the scripted harness check in CI
 Paths: `.github/workflows/ci.yml`, `scripts/harness-check.sh`, `README.md`
-Accepted when: CI runs the fixture through `bb run` twice, finds byte-identical recordings and one hash, replays twice with a match, sees replay stop on the edited context, sees a live model refused and runs the fixture check; reverting the patch-header fix makes it fail.
+Accepted when: CI runs the fixture through `brieftrial run` twice, finds byte-identical recordings and one hash, replays twice with a match, sees replay stop on the edited context, sees a live model refused and runs the fixture check; reverting the patch-header fix makes it fail.
 
 ## BB-6 Command line
-Paths: `crates/bb-cli`
+Paths: `crates/brieftrial-cli`
 Accepted when: `run`, `replay` and `compare` work end to end on the BB-7 fixture.
 
 ## BB-7 First task fixture

@@ -2,12 +2,12 @@
 # Runs the scripted harness check from docs/harness-check.md through the public
 # command line, so a change that makes runs or replays drift fails CI instead of
 # being found by hand. Needs Docker, the x86_64-unknown-linux-musl target and a
-# musl linker, like `bb run` itself. Makes no live model call.
+# musl linker, like `brieftrial run` itself. Makes no live model call.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-cargo build --quiet -p bb-cli
-bb=target/debug/bb
+cargo build --quiet -p brieftrial-cli
+brieftrial=target/debug/brieftrial
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -27,9 +27,9 @@ hash_of() {
 
 # Two separate runs of the same fixture and condition must record the same
 # bytes: the timestamps of the diff headers once leaked into the recording.
-"$bb" run --task tasks/001 --condition baseline --out "$work/run-a" >"$work/run-a.txt" 2>&1 ||
+"$brieftrial" run --task tasks/001 --condition baseline --out "$work/run-a" >"$work/run-a.txt" 2>&1 ||
   fail "first scripted run exited non-zero"
-"$bb" run --task tasks/001 --condition baseline --out "$work/run-b" >"$work/run-b.txt" 2>&1 ||
+"$brieftrial" run --task tasks/001 --condition baseline --out "$work/run-b" >"$work/run-b.txt" 2>&1 ||
   fail "second scripted run exited non-zero"
 grep -qx 'outcome: pass' "$work/run-a.txt" || fail "scripted baseline run did not pass"
 cmp -s "$work/run-a/recording.json" "$work/run-b/recording.json" ||
@@ -40,15 +40,15 @@ run_hash=$(hash_of "$work/run-a.txt")
 
 # Criterion 1: two replays of one recording give the same stable result.
 for name in replay-a replay-b; do
-  "$bb" replay --recording "$work/run-a/recording.json" --task tasks/001 \
+  "$brieftrial" replay --recording "$work/run-a/recording.json" --task tasks/001 \
     --condition baseline --out "$work/$name" >"$work/$name.txt"
   [ "$(hash_of "$work/$name.txt")" = "$run_hash" ] || fail "$name hash differs from the run"
 done
-"$bb" compare "$work/replay-a/report.json" "$work/replay-b/report.json" >"$work/compare.txt"
+"$brieftrial" compare "$work/replay-a/report.json" "$work/replay-b/report.json" >"$work/compare.txt"
 grep -qx 'stable results match: yes' "$work/compare.txt" || fail "compare did not report a match"
 
 # Criterion 2: a changed context stops replay at the first turn and names it.
-if "$bb" replay --recording "$work/run-a/recording.json" --task tasks/001 \
+if "$brieftrial" replay --recording "$work/run-a/recording.json" --task tasks/001 \
   --condition edited --out "$work/replay-edited" >"$work/edited.txt" 2>&1; then
   fail "replay against the edited context did not stop"
 fi
@@ -56,7 +56,7 @@ grep -q 'replay stopped at turn 0: context differs (context)' "$work/edited.txt"
   fail "replay against the edited context did not name the field"
 
 # The command line never calls a live model.
-if "$bb" run --task tasks/001 --condition baseline --out "$work/live" --model live \
+if "$brieftrial" run --task tasks/001 --condition baseline --out "$work/live" --model live \
   >"$work/live.txt" 2>&1; then
   fail "a live model name was accepted"
 fi

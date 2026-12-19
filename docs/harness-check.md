@@ -2,9 +2,11 @@
 
 Written by the same assistant that wrote the command line; not an independent check.
 
+Command, crate, and path names below use the current project name. The runs themselves were made before that rename.
+
 No live recording was made. Every command below used the scripted fake model. Spend was zero.
 
-The command list was committed before these commands were run, and before any file under `crates/bb-cli` was opened for this task. The fixture is `tasks/001/` on `main` at commit `831cd7a`. Output was written under a temporary directory that is not committed. The stable hashes quoted below come from that commit. A later runner fix changed the recorded patch, so a run on current `main` prints a different hash; see the end of Criterion 1.
+The command list was committed before these commands were run, and before any file under `crates/brieftrial-cli` was opened for this task. The fixture is `tasks/001/` on `main` at commit `831cd7a`. Output was written under a temporary directory that is not committed. The stable hashes quoted below come from that commit. A later runner fix changed the recorded patch, so a run on current `main` prints a different hash; see the end of Criterion 1.
 
 Each section separates what was verified by running, what was read in documentation, and what is assumed.
 
@@ -13,18 +15,18 @@ Each section separates what was verified by running, what was read in documentat
 Verified by running, from the repository root:
 
 ```
-cargo build -q -p bb-cli
+cargo build -q -p brieftrial-cli
 ```
 
 Exit 0.
 
-`target/debug/bb` with no arguments exited 1. Standard error was:
+`target/debug/brieftrial` with no arguments exited 1. Standard error was:
 
 ```
 missing command: expected run, replay or compare
-bb run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>] [--model scripted]
-bb replay --recording <file> --task <dir> --condition <baseline|edited|none> --out <dir> [--task-revision <id>]
-bb compare <left-report.json> <right-report.json>
+brieftrial run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>] [--model scripted]
+brieftrial replay --recording <file> --task <dir> --condition <baseline|edited|none> --out <dir> [--task-revision <id>]
+brieftrial compare <left-report.json> <right-report.json>
 ```
 
 ## Criterion 1
@@ -35,7 +37,7 @@ Verified by running:
 
 ```
 WORKDIR=$(mktemp -d)
-target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/run"
+target/debug/brieftrial run --task tasks/001 --condition baseline --out "$WORKDIR/run"
 ```
 
 Exit 0. Standard output:
@@ -47,11 +49,11 @@ outcome: pass
 stable hash: 730f7603cb3fae023f0cd4c2a930d5aa57a59f9500072bacbf93982a421d086c
 ```
 
-A later capture of the same command showed that Cargo also writes a `Finished` line to standard error. That line is not part of the `bb` result.
+A later capture of the same command showed that Cargo also writes a `Finished` line to standard error. That line is not part of the `brieftrial` result.
 
 ```
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-a"
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-b"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-a"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-b"
 ```
 
 Both exited 0. Each printed:
@@ -62,7 +64,7 @@ stable hash: 730f7603cb3fae023f0cd4c2a930d5aa57a59f9500072bacbf93982a421d086c
 ```
 
 ```
-target/debug/bb compare "$WORKDIR/replay-a/report.json" "$WORKDIR/replay-b/report.json"
+target/debug/brieftrial compare "$WORKDIR/replay-a/report.json" "$WORKDIR/replay-b/report.json"
 ```
 
 Exit 0. Printed:
@@ -83,11 +85,11 @@ The two `stable` objects were equal. The two `run` objects were not equal: `repl
 
 This shows criterion 1 for one scripted recording of the baseline condition. It does not show that a live model would answer the same way.
 
-A second `bb run` of the same fixture and condition, made later in the same check, printed stable hash `9b5390a244a1e5b7ff32acfad998fec19c3aebe49e24e65ed4986eb49255b8a3`. The two recordings were not byte-identical. Their `final_patch` text differed in the unified-diff timestamps, for example `2026-12-19 09:13:42.206718608 +0000` and `2026-12-19 09:13:57.434621116 +0000`. After those timestamp fields were removed, the two patches were equal. Criterion 1 asks for two replays of one recording, not for two separate runs to share a hash.
+A second `brieftrial run` of the same fixture and condition, made later in the same check, printed stable hash `9b5390a244a1e5b7ff32acfad998fec19c3aebe49e24e65ed4986eb49255b8a3`. The two recordings were not byte-identical. Their `final_patch` text differed in the unified-diff timestamps, for example `2026-12-19 09:13:42.206718608 +0000` and `2026-12-19 09:13:57.434621116 +0000`. After those timestamp fields were removed, the two patches were equal. Criterion 1 asks for two replays of one recording, not for two separate runs to share a hash.
 
 That difference is a harness defect, not noise to accept. The contract keeps timestamps out of the stable result, but the patch timestamps reach it through the recording identity: `runner/src/verify.rs` runs `diff -ruN`, which prints file modification times, and the patch is part of the recording that is hashed. The review confirmed it on `main` at `831cd7a`: two runs of a script that changes nothing (empty patch) gave the same stable hash, `fbd4de78…`, while the default script gave a different hash on every run. The fix is a separate change to the runner, outside this report's paths, merged as `f9dc2e5` ("fix(runner): give the same change the same patch on every run").
 
-Re-checked after that fix, on `main` at `6275fab`: two `bb run` commands of `tasks/001` with condition `baseline`, one second apart, both printed `outcome: pass` and stable hash `6b03c3549a0939137061d76119edd49b13f2f52d7e23a64267759302d6247e55`, and `cmp` found the two `recording.json` files byte-identical. The hashes quoted earlier in this section were produced before the fix and no longer match a run on `main`.
+Re-checked after that fix, on `main` at `6275fab`: two `brieftrial run` commands of `tasks/001` with condition `baseline`, one second apart, both printed `outcome: pass` and stable hash `6b03c3549a0939137061d76119edd49b13f2f52d7e23a64267759302d6247e55`, and `cmp` found the two `recording.json` files byte-identical. The hashes quoted earlier in this section were produced before the fix and no longer match a run on `main`.
 
 ## Criterion 2
 
@@ -96,7 +98,7 @@ Read in `docs/contract.md`: changing a meaningful instruction makes replay stop 
 Verified by running, with the baseline recording from criterion 1:
 
 ```
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/replay-edited"
+target/debug/brieftrial replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/replay-edited"
 ```
 
 Exit 1. Standard error:
@@ -111,9 +113,9 @@ This shows that replaying the baseline recording against the edited context file
 
 ## Criteria 3 and 4: added in review
 
-The sections below were added by a different assistant reviewing this report, not by the author of the command line. The author had marked both criteria "not shown". Criterion 4 can be shown with the public command line, because `bb run` accepts `--script`. Criterion 3 can be shown only in part.
+The sections below were added by a different assistant reviewing this report, not by the author of the command line. The author had marked both criteria "not shown". Criterion 4 can be shown with the public command line, because `brieftrial run` accepts `--script`. Criterion 3 can be shown only in part.
 
-Verified by running, on `main` at `831cd7a`, with Docker and the `x86_64-unknown-linux-musl` target installed (`bb run` builds the agent for that target and starts it in an `alpine:3.21` container; without either, `bb run` exits 1). Two scripts were written for the check and are not committed:
+Verified by running, on `main` at `831cd7a`, with Docker and the `x86_64-unknown-linux-musl` target installed (`brieftrial run` builds the agent for that target and starts it in an `alpine:3.21` container; without either, `brieftrial run` exits 1). Two scripts were written for the check and are not committed:
 
 ```
 S=$(mktemp -d)
@@ -131,7 +133,7 @@ JSON
 Read in `docs/contract.md`: the agent cannot see the verifier or the git history of the task.
 
 ```
-target/debug/bb run --task tasks/001 --condition baseline --script "$S/list-files.json" --out "$WORKDIR/list"
+target/debug/brieftrial run --task tasks/001 --condition baseline --script "$S/list-files.json" --out "$WORKDIR/list"
 ```
 
 Exit 0, outcome `fail` (the script changes nothing). The recording holds the result of the agent's `list_files` call:
@@ -156,7 +158,7 @@ Exit 0, outcome `fail` (the script changes nothing). The recording holds the res
 
 No `.git`, no `verifier/` and no `reference/` appear in the workspace the agent's tools can reach.
 
-**Shown in part.** This is what the agent's tools see, not the whole container filesystem: the tools refuse paths outside `/work`. Read in the repository, not run through the command line: `runner/tests/isolation.rs` and `runner/tests/clean_verify.rs` list the container's visible paths (`/work`, `/agent`, `/run/briefbench`) and check that no verifier file and no git history are among them. Those tests use small synthetic fixtures, not `tasks/001/`. They passed in the review run (`cargo test` in `runner/`).
+**Shown in part.** This is what the agent's tools see, not the whole container filesystem: the tools refuse paths outside `/work`. Read in the repository, not run through the command line: `runner/tests/isolation.rs` and `runner/tests/clean_verify.rs` list the container's visible paths (`/work`, `/agent`, `/run/brieftrial`) and check that no verifier file and no git history are among them. Those tests use small synthetic fixtures, not `tasks/001/`. They passed in the review run (`cargo test` in `runner/`).
 
 ## Criterion 4
 
@@ -165,7 +167,7 @@ Read in `docs/contract.md`: the verifier fails on the original code and passes o
 Original code: a script that changes nothing, so the verifier runs on the unchanged snapshot.
 
 ```
-target/debug/bb run --task tasks/001 --condition baseline --script "$S/no-change.json" --out "$WORKDIR/no-change"
+target/debug/brieftrial run --task tasks/001 --condition baseline --script "$S/no-change.json" --out "$WORKDIR/no-change"
 ```
 
 Exit 0. Standard output:
@@ -179,10 +181,10 @@ stable hash: fbd4de78147bfe98566a7afd9a2a5180a93bec0779e098cdf2ecfda6e2100eb1
 
 The recording's `final_patch` was empty.
 
-Reference solution: the default script, `crates/bb-cli/scripts/001.json`, writes `src/lib.rs` and `src/bytes.rs`. The review compared both files with `tasks/001/workspace` after `patch -p1` with `tasks/001/reference/solution.patch`; both were byte-identical. So the default run is the reference solution.
+Reference solution: the default script, `crates/brieftrial-cli/scripts/001.json`, writes `src/lib.rs` and `src/bytes.rs`. The review compared both files with `tasks/001/workspace` after `patch -p1` with `tasks/001/reference/solution.patch`; both were byte-identical. So the default run is the reference solution.
 
 ```
-target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/reference"
+target/debug/brieftrial run --task tasks/001 --condition baseline --out "$WORKDIR/reference"
 ```
 
 Exit 0, `outcome: pass`.

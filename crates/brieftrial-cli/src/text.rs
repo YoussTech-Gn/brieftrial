@@ -1,9 +1,9 @@
-//! English text for the `bb` command line. A translation replaces this file.
+//! English text for the `brieftrial` command line. A translation replaces this file.
 
 pub const USAGE: &str = "\
-bb run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>] [--model scripted]
-bb replay --recording <file> --task <dir> --condition <baseline|edited|none> --out <dir> [--task-revision <id>]
-bb compare <left-report.json> <right-report.json>
+brieftrial run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>] [--model scripted]
+brieftrial replay --recording <file> --task <dir> --condition <baseline|edited|none> --out <dir> [--task-revision <id>]
+brieftrial compare <left-report.json> <right-report.json>
 ";
 
 pub const SCRIPTED_MODEL: &str = "scripted";

@@ -92,7 +92,7 @@ fn apply_patch(workspace: &Path, patch: &str) -> Result<(), Error> {
     if patch.is_empty() {
         return Ok(());
     }
-    let patch_file = workspace.join(".briefbench.patch");
+    let patch_file = workspace.join(".brieftrial.patch");
     fs::write(&patch_file, patch).map_err(|source| Error::Io {
         path: patch_file.clone(),
         source,
@@ -142,7 +142,7 @@ fn run_verifier(verifier: &Path, workspace: &Path) -> Result<Verification, Error
 
 fn tempfile_dir() -> Result<std::path::PathBuf, Error> {
     let path = std::env::temp_dir().join(format!(
-        "bb-verify-{}-{}",
+        "brieftrial-verify-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

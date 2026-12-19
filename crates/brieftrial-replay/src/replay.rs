@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use bb_record::{Recording, Request, Response};
+use brieftrial_record::{Recording, Request, Response};
 
 use crate::compare::first_difference;
 use crate::error::{Error, Mismatch};
@@ -43,7 +43,7 @@ impl Replay {
     }
 
     pub fn open(path: &Path) -> Result<Self, Error> {
-        Self::new(bb_record::load(path).map_err(Error::Load)?)
+        Self::new(brieftrial_record::load(path).map_err(Error::Load)?)
     }
 
     /// Turns not yet served. A run that ends with turns remaining did less

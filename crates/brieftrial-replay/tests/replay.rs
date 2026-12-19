@@ -1,7 +1,9 @@
 //! Written from docs/contract.md (Replay) and task BB-3, not from the engine.
 
-use bb_record::{Exchange, Message, Recording, Request, Response, ToolCall, ToolDefinition, save};
-use bb_replay::{Error, Field, Replay};
+use brieftrial_record::{
+    Exchange, Message, Recording, Request, Response, ToolCall, ToolDefinition, save,
+};
+use brieftrial_replay::{Error, Field, Replay};
 use serde_json::{Value, json};
 
 fn tool(name: &str) -> ToolDefinition {
@@ -121,7 +123,7 @@ fn replay() -> Replay {
     Replay::new(recording(&script())).expect("recording is valid")
 }
 
-fn mismatch(error: Error) -> bb_replay::Mismatch {
+fn mismatch(error: Error) -> brieftrial_replay::Mismatch {
     match error {
         Error::Mismatch(m) => m,
         other => panic!("expected a mismatch, got {other}"),
@@ -129,7 +131,7 @@ fn mismatch(error: Error) -> bb_replay::Mismatch {
 }
 
 /// Serves turn 0 and 1 unchanged, then sends `changed` as turn 2.
-fn diverge_at_turn_2(changed: Request) -> bb_replay::Mismatch {
+fn diverge_at_turn_2(changed: Request) -> brieftrial_replay::Mismatch {
     let s = script();
     let mut replay = replay();
     replay.serve(&s.turn0).expect("turn 0");
