@@ -219,6 +219,36 @@ fn each_other_meaningful_field_is_named_when_it_changes() {
 }
 
 #[test]
+fn reordering_the_tool_definitions_is_a_tools_mismatch() {
+    let s = script();
+    let mut changed = s.turn2.clone();
+    changed.tools.reverse();
+    let m = diverge_at_turn_2(changed);
+    assert_eq!((m.turn, m.field), (2, Field::Tools));
+    assert!(m.location.contains("tools[0]"), "{}", m.location);
+}
+
+#[test]
+fn renaming_a_tool_call_id_is_a_mismatch() {
+    let s = script();
+    let mut changed = s.turn2.clone();
+    if let Message::Assistant { tool_calls, .. } = &mut changed.messages[5] {
+        tool_calls[0].id = "c2".to_owned();
+    }
+    changed.messages[6] = result("c2", "[package]");
+    let changed = Request::new(
+        changed.model.clone(),
+        changed.context.clone(),
+        changed.messages.clone(),
+        changed.tools.clone(),
+    )
+    .expect("request with the new id is valid");
+    let m = diverge_at_turn_2(changed);
+    assert_eq!((m.turn, m.field), (2, Field::Messages));
+    assert!(m.location.contains("messages[5]"), "{}", m.location);
+}
+
+#[test]
 fn the_first_divergent_turn_is_reported_and_replay_stays_stopped() {
     let s = script();
     let mut bad1 = s.turn1.clone();
