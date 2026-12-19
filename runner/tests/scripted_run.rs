@@ -59,6 +59,7 @@ fn a_scripted_model_run_writes_the_file_the_model_asked_for() {
             prompt: "Create answer.txt containing 42.\n".to_owned(),
             model_name: "scripted".to_owned(),
             agent_bin: agent,
+            verifier: None,
         },
         &mut model,
     )
