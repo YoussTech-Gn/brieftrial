@@ -13,6 +13,11 @@ trap 'rm -rf "$work"' EXIT
 
 fail() {
   echo "harness check failed: $*" >&2
+  for log in "$work"/*.txt; do
+    [ -e "$log" ] || continue
+    echo "--- $(basename "$log")" >&2
+    cat "$log" >&2
+  done
   exit 1
 }
 
@@ -22,8 +27,10 @@ hash_of() {
 
 # Two separate runs of the same fixture and condition must record the same
 # bytes: the timestamps of the diff headers once leaked into the recording.
-"$bb" run --task tasks/001 --condition baseline --out "$work/run-a" >"$work/run-a.txt"
-"$bb" run --task tasks/001 --condition baseline --out "$work/run-b" >"$work/run-b.txt"
+"$bb" run --task tasks/001 --condition baseline --out "$work/run-a" >"$work/run-a.txt" 2>&1 ||
+  fail "first scripted run exited non-zero"
+"$bb" run --task tasks/001 --condition baseline --out "$work/run-b" >"$work/run-b.txt" 2>&1 ||
+  fail "second scripted run exited non-zero"
 grep -qx 'outcome: pass' "$work/run-a.txt" || fail "scripted baseline run did not pass"
 cmp -s "$work/run-a/recording.json" "$work/run-b/recording.json" ||
   fail "two runs of one fixture recorded different bytes"
