@@ -30,6 +30,10 @@ Accepted when: a test lists the filesystem the agent can see and finds no verifi
 Paths: `runner/`
 Accepted when: a test finds no git history in the agent-visible workspace. After the run the runner copies the agent's changes out as a patch, applies it to a clean snapshot and runs the verifier there with no network.
 
+## BB-5c Run the runner tests in CI
+Paths: `.github/workflows/ci.yml`, `Cargo.toml`
+Accepted when: the CI job runs fmt, clippy and tests for `runner/`, and its log shows the isolation test ran.
+
 ## BB-6 Command line
 Paths: `crates/bb-cli`
 Accepted when: `run`, `replay` and `compare` work end to end on the BB-7 fixture.
