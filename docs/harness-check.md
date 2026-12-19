@@ -85,6 +85,8 @@ This shows criterion 1 for one scripted recording of the baseline condition. It 
 
 A second `bb run` of the same fixture and condition, made later in the same check, printed stable hash `9b5390a244a1e5b7ff32acfad998fec19c3aebe49e24e65ed4986eb49255b8a3`. The two recordings were not byte-identical. Their `final_patch` text differed in the unified-diff timestamps, for example `2026-12-19 09:13:42.206718608 +0000` and `2026-12-19 09:13:57.434621116 +0000`. After those timestamp fields were removed, the two patches were equal. Criterion 1 asks for two replays of one recording, not for two separate runs to share a hash.
 
+That difference is a harness defect, not noise to accept. The contract keeps timestamps out of the stable result, but the patch timestamps reach it through the recording identity: `runner/src/verify.rs` runs `diff -ruN`, which prints file modification times, and the patch is part of the recording that is hashed. The review confirmed it on `main` at `831cd7a`: two runs of a script that changes nothing (empty patch) gave the same stable hash, `fbd4de78…`, while the default script gave a different hash on every run. The fix is a separate change to the runner on branch `fix/stable-patch-headers`, outside this report's paths; with it, two default runs gave byte-identical recordings.
+
 ## Criterion 2
 
 Read in `docs/contract.md`: changing a meaningful instruction makes replay stop at the first divergent turn and name the field that differed.
@@ -105,18 +107,86 @@ No `report.json` was written under `replay-edited`.
 
 This shows that replaying the baseline recording against the edited context file stops at turn 0 and names `context`. The contract's matching fields include context text. This check did not change any other listed field.
 
+## Criteria 3 and 4: added in review
+
+The sections below were added by a different assistant reviewing this report, not by the author of the command line. The author had marked both criteria "not shown". Criterion 4 can be shown with the public command line, because `bb run` accepts `--script`. Criterion 3 can be shown only in part.
+
+Verified by running, on `main` at `831cd7a`, with Docker and the `x86_64-unknown-linux-musl` target installed (`bb run` builds the agent for that target and starts it in an `alpine:3.21` container; without either, `bb run` exits 1). Two scripts were written for the check and are not committed:
+
+```
+S=$(mktemp -d)
+cat > "$S/no-change.json" <<'JSON'
+[{"content": "No change.", "tool_calls": []}]
+JSON
+cat > "$S/list-files.json" <<'JSON'
+[{"content": null, "tool_calls": [{"id": "call-list", "name": "list_files", "arguments": {}}]},
+ {"content": "Listed.", "tool_calls": []}]
+JSON
+```
+
 ## Criterion 3
 
 Read in `docs/contract.md`: the agent cannot see the verifier or the git history of the task.
 
-**Not shown.** `bb run`, `bb replay` and `bb compare` do not print the filesystem the agent can see. This report does not open runner internals to fill that gap.
+```
+target/debug/bb run --task tasks/001 --condition baseline --script "$S/list-files.json" --out "$WORKDIR/list"
+```
+
+Exit 0, outcome `fail` (the script changes nothing). The recording holds the result of the agent's `list_files` call:
+
+```
+/work/.github/workflows/test.yml
+/work/.gitignore
+/work/CHANGELOG.md
+/work/Cargo.toml
+/work/LICENSE-APACHE
+/work/LICENSE-MIT
+/work/README.md
+/work/context.txt
+/work/fuzz/Cargo.toml
+/work/fuzz/fuzz_targets/fuzz_next.rs
+/work/fuzz/fuzz_targets/fuzz_quote.rs
+/work/model.txt
+/work/prompt.txt
+/work/src/bytes.rs
+/work/src/lib.rs
+```
+
+No `.git`, no `verifier/` and no `reference/` appear in the workspace the agent's tools can reach.
+
+**Shown in part.** This is what the agent's tools see, not the whole container filesystem: the tools refuse paths outside `/work`. Read in the repository, not run through the command line: `runner/tests/isolation.rs` and `runner/tests/clean_verify.rs` list the container's visible paths (`/work`, `/agent`, `/run/briefbench`) and check that no verifier file and no git history are among them. Those tests use small synthetic fixtures, not `tasks/001/`. They passed in the review run (`cargo test` in `runner/`).
 
 ## Criterion 4
 
 Read in `docs/contract.md`: the verifier fails on the original code and passes on the reference solution.
 
-**Not shown.** `bb run` recorded one scripted agent run whose outcome was `pass`. That outcome is the verifier result of that run's patch. It is not a public check that the verifier fails on the original code and passes on the reference solution.
+Original code: a script that changes nothing, so the verifier runs on the unchanged snapshot.
+
+```
+target/debug/bb run --task tasks/001 --condition baseline --script "$S/no-change.json" --out "$WORKDIR/no-change"
+```
+
+Exit 0. Standard output:
+
+```
+scripted fake model: no live model call
+recording: <WORKDIR>/no-change/recording.json
+outcome: fail
+stable hash: fbd4de78147bfe98566a7afd9a2a5180a93bec0779e098cdf2ecfda6e2100eb1
+```
+
+The recording's `final_patch` was empty.
+
+Reference solution: the default script, `crates/bb-cli/scripts/001.json`, writes `src/lib.rs` and `src/bytes.rs`. The review compared both files with `tasks/001/workspace` after `patch -p1` with `tasks/001/reference/solution.patch`; both were byte-identical. So the default run is the reference solution.
+
+```
+target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/reference"
+```
+
+Exit 0, `outcome: pass`.
+
+**Shown** on this fixture, through the public command line. `tasks/001/scripts/check_fixture.sh` runs the same two checks without the harness; it is described in `tasks/001/README.md`.
 
 ## What this check cannot conclude
 
-A scripted fake model is not a live recording. Replaying one recording twice is still one observation. Criteria 3 and 4 remain for a check that can inspect isolation and the fixture verifier. BB-8 stays blocked on the owner's model and spending cap.
+A scripted fake model is not a live recording. Replaying one recording twice is still one observation. Criterion 3 is shown for the agent's tools on this fixture and for the container only by synthetic repository tests. The author of this report also wrote the command line and BB-5b (`runner/tests/clean_verify.rs`, the git-history check). The reviewer wrote neither, but added only the two sections above, so the report as a whole is still not an independent check. BB-8 stays blocked on the owner's model and spending cap.
