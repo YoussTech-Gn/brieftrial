@@ -52,7 +52,7 @@ fn cmd_run(args: &[String]) -> Result<(), String> {
     let task_dir = flags.require("task")?;
     let condition = parse_condition(&flags.require("condition")?)?;
     let out_dir = PathBuf::from(flags.require("out")?);
-    let revision = task_revision(flags.get("task-revision"))?;
+    let revision = task_revision(flags.get("task-revision"), Path::new(&task_dir))?;
     if let Some(model) = flags.get("model") {
         if model != text::SCRIPTED_MODEL {
             return Err(text::live_model_refused(&model));
@@ -169,7 +169,7 @@ fn cmd_replay(args: &[String]) -> Result<(), String> {
     let task_dir = flags.require("task")?;
     let condition = parse_condition(&flags.require("condition")?)?;
     let out_dir = PathBuf::from(flags.require("out")?);
-    let revision = task_revision(flags.get("task-revision"))?;
+    let revision = task_revision(flags.get("task-revision"), Path::new(&task_dir))?;
     let fixture = Fixture::load(Path::new(&task_dir), condition)?;
 
     let started = rfc3339_now();
@@ -448,7 +448,10 @@ fn parse_condition(value: &str) -> Result<Condition, String> {
     }
 }
 
-fn task_revision(given: Option<String>) -> Result<String, String> {
+/// The contract defines the task revision as the commit of the task fixture.
+/// Using the repository HEAD instead would change the stable hash after any
+/// unrelated commit, so an old recording could no longer reproduce its result.
+fn task_revision(given: Option<String>, task: &Path) -> Result<String, String> {
     if let Some(value) = given {
         if value.is_empty() {
             return Err(text::TASK_REVISION_UNKNOWN.to_owned());
@@ -456,7 +459,9 @@ fn task_revision(given: Option<String>) -> Result<String, String> {
         return Ok(value);
     }
     let output = Command::new("git")
-        .args(["rev-parse", "HEAD"])
+        .arg("-C")
+        .arg(task)
+        .args(["log", "-1", "--format=%H", "--", "."])
         .output()
         .map_err(|_| text::TASK_REVISION_UNKNOWN.to_owned())?;
     if !output.status.success() {

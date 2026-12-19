@@ -1,7 +1,7 @@
 //! English text for the `bb` command line. A translation replaces this file.
 
 pub const USAGE: &str = "\
-bb run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>]
+bb run --task <dir> --condition <baseline|edited|none> --out <dir> [--script <file>] [--task-revision <id>] [--model scripted]
 bb replay --recording <file> --task <dir> --condition <baseline|edited|none> --out <dir> [--task-revision <id>]
 bb compare <left-report.json> <right-report.json>
 ";
@@ -51,7 +51,7 @@ pub fn live_model_refused(name: &str) -> String {
 }
 
 pub const TASK_REVISION_UNKNOWN: &str =
-    "task revision is unknown: pass --task-revision or run inside the git repository";
+    "task revision is unknown: pass --task-revision or use a task directory committed to git";
 
 pub fn replay_turns_left(remaining: usize) -> String {
     format!("replay finished with {remaining} recorded turn(s) unused")
