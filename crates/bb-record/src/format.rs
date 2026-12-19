@@ -68,12 +68,18 @@ pub struct Exchange {
 
 /// The meaningful request fields named by the experiment contract.
 ///
-/// `tool_links` is stored with the request. Each entry names one tool call and,
-/// when the result has arrived, the result that belongs to that call. The link
-/// is by call id, not by the order results appear in `messages`.
+/// A request matches when model, generation parameters, context text, messages,
+/// tool definitions, tool-call arguments and the result linked to each call are
+/// equal. `tool_links` is stored with the request. Each entry names one tool
+/// call and, when the result has arrived, the result that belongs to that call.
+/// The link is by call id, not by the order results appear in `messages`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Request {
     pub model: String,
+    /// Generation parameters sent with this call. Absent on older recordings,
+    /// which load as an empty map.
+    #[serde(default)]
+    pub generation_parameters: GenerationParameters,
     pub context: String,
     pub messages: Vec<Message>,
     pub tools: Vec<ToolDefinition>,
@@ -90,6 +96,7 @@ impl Request {
     ) -> Result<Self, Error> {
         let mut request = Self {
             model: model.into(),
+            generation_parameters: GenerationParameters::new(),
             context: context.into(),
             messages,
             tools,

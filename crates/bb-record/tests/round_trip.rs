@@ -248,6 +248,7 @@ fn a_recording_stores_run_metadata_and_the_final_patch_and_loads_back_equal() {
     assert_eq!(loaded.final_patch, "diff --git a/src/lib.rs b/src/lib.rs\n");
     assert_eq!(loaded.exchanges.len(), 1);
     assert_eq!(loaded.exchanges[0].request, sample_request());
+    assert!(loaded.exchanges[0].request.generation_parameters.is_empty());
 
     let again = dir.path().join("recording-again.json");
     save(&again, &loaded).expect("save loaded recording");
@@ -258,16 +259,22 @@ fn a_recording_stores_run_metadata_and_the_final_patch_and_loads_back_equal() {
 fn a_version_1_recording_still_loads() {
     let dir = tempfile::tempdir().expect("temp dir");
     let path = dir.path().join("legacy.json");
-    let request = sample_request();
+    let mut request = sample_request();
     let response = sample_response();
+    let mut request_json = serde_json::to_value(&request).expect("request JSON");
+    request_json
+        .as_object_mut()
+        .expect("request object")
+        .remove("generation_parameters");
     let legacy = json!({
         "format": "briefbench-recording",
         "version": 1,
         "exchanges": [{
-            "request": request,
+            "request": request_json,
             "response": response,
         }],
     });
+    request.generation_parameters = GenerationParameters::new();
     std::fs::write(
         &path,
         serde_json::to_vec_pretty(&legacy).expect("legacy JSON"),
@@ -283,5 +290,37 @@ fn a_version_1_recording_still_loads() {
     assert!(loaded.final_patch.is_empty());
     assert_eq!(loaded.exchanges.len(), 1);
     assert_eq!(loaded.exchanges[0].request, request);
+    assert!(loaded.exchanges[0].request.generation_parameters.is_empty());
     assert_eq!(loaded.exchanges[0].response, response);
+}
+
+#[test]
+fn a_request_stores_generation_parameters_and_loads_back_equal() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let path = dir.path().join("recording.json");
+
+    let mut request = sample_request();
+    request.generation_parameters = sample_generation();
+    let mut recorder = Recorder::create(&path);
+    recorder
+        .record(request.clone(), sample_response())
+        .expect("record exchange");
+
+    let loaded = load(&path).expect("load recording");
+    assert_eq!(loaded.exchanges[0].request, request);
+    assert_eq!(
+        loaded.exchanges[0].request.generation_parameters,
+        sample_generation()
+    );
+
+    let stored = std::fs::read_to_string(&path).expect("read stored recording");
+    let value: serde_json::Value = serde_json::from_str(&stored).expect("stored recording is JSON");
+    assert_eq!(
+        value["exchanges"][0]["request"]["generation_parameters"]["temperature"],
+        0
+    );
+    assert_eq!(
+        value["exchanges"][0]["request"]["generation_parameters"]["seed"],
+        7
+    );
 }
