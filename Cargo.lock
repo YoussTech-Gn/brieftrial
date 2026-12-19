@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "bb-cli"
+version = "0.0.0"
+dependencies = [
+ "bb-record",
+ "bb-replay",
+ "bb-report",
+ "bb-runner",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bb-record"
 version = "0.0.0"
 dependencies = [
@@ -27,6 +39,14 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "bb-runner"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
