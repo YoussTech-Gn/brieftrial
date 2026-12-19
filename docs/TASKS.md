@@ -49,3 +49,7 @@ Accepted when: one real task has a full context file, one edited version and a h
 ## BB-8 Pilot report
 Paths: `docs/pilot.md`
 Accepted when: it shows paired task outcomes for both conditions, live cost, authoring time, and states what the pilot cannot conclude.
+
+## BB-8a Harness check report
+Paths: `docs/harness-check.md`
+Accepted when: it shows criteria 1 to 4 of `docs/contract.md` on the BB-7 fixture with a scripted fake model, with the commands and their output, and states that no live recording was made.
