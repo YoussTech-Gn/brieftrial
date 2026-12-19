@@ -30,3 +30,15 @@ jobs:
       - run: cargo fmt --manifest-path runner/Cargo.toml --all --check
       - run: cargo clippy --manifest-path runner/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --manifest-path runner/Cargo.toml -- --nocapture
+  harness:
+    # The scripted end-to-end check of docs/harness-check.md. It builds the
+    # agent for musl and runs the fixture in Docker, which the runner image has.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: scripts/harness-check.sh

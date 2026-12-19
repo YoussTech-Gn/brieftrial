@@ -38,6 +38,10 @@ Accepted when: a test finds no git history in the agent-visible workspace. After
 Paths: `.github/workflows/ci.yml`, `Cargo.toml`
 Accepted when: the CI job runs fmt, clippy and tests for `runner/`, and its log shows the isolation test ran.
 
+## BB-5d Run the scripted harness check in CI
+Paths: `.github/workflows/ci.yml`, `scripts/harness-check.sh`, `README.md`
+Accepted when: CI runs the fixture through `bb run` twice, finds byte-identical recordings and one hash, replays twice with a match, sees replay stop on the edited context, sees a live model refused and runs the fixture check; reverting the patch-header fix makes it fail.
+
 ## BB-6 Command line
 Paths: `crates/bb-cli`
 Accepted when: `run`, `replay` and `compare` work end to end on the BB-7 fixture.

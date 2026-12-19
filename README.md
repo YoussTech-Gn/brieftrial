@@ -77,6 +77,8 @@ target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/live" 
 
 This exited 1 and printed `model live is refused: run uses the scripted fake model and makes no live model call`.
 
+`scripts/harness-check.sh` runs all of the above, plus a second `bb run` whose recording must be byte-identical to the first, and fails on any difference. CI runs it in the `harness` job.
+
 The fixture's own check that the verifier fails on the original code and passes on the reference solution:
 
 ```
