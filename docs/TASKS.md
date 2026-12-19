@@ -4,23 +4,31 @@ Each task lists the paths it may touch and how it is accepted.
 
 ## BB-1 Experiment contract
 Paths: `docs/contract.md`
-Accepted when: the owner approves a one-page contract naming baseline and edited condition, hidden verifier, stable hash fields, model-access boundary and pilot spend ceiling.
+Accepted when: the owner approves a one-page contract naming baseline and edited condition, hidden verifier, stable hash fields and model-access boundary. The model and pilot spend ceiling stay pending in the contract; live recording waits for them, and the other tasks do not.
 
 ## BB-2 Recording format and recorder
 Paths: `crates/bb-record`
 Accepted when: a recorded exchange round-trips through storage unchanged, and the stored request keeps the link between each tool call and its result.
 
+## BB-2b Generation parameters and agent configuration in the recording
+Paths: `crates/bb-record`
+Accepted when: a recording stores the model identifier, generation parameters, agent configuration and final patch, and loads back equal.
+
 ## BB-3 Replay engine
 Paths: `crates/bb-replay`
-Accepted when: replay serves recorded responses in order, and a changed meaningful request field stops replay at that turn and reports the difference.
+Accepted when: replay serves recorded model responses and tool results, nothing runs live, and a changed request field listed in `docs/contract.md` stops replay at that turn and names the field. Request IDs and timestamps created by the harness do not cause a mismatch.
 
 ## BB-4 Stable result and run record
 Paths: `crates/bb-report`
-Accepted when: two replays of one recording produce byte-identical stable results while their run records differ in timing; no timing or spend field enters the hash.
+Accepted when: two replays of one recording produce byte-identical stable results while their run records differ in timing; the hash is SHA-256 over canonical JSON of the fields in `docs/contract.md`; no timing, spend or harness-version field enters it. Outcome is one of pass, fail, error.
 
 ## BB-5 Isolated task runner
 Paths: `runner/`
-Accepted when: a test lists the filesystem the agent can see and finds no verifier files. Records the chosen model-access path from BB-1.
+Accepted when: a test lists the filesystem the agent can see and finds no verifier files. Uses the host-side controller from `docs/contract.md`.
+
+## BB-5b Snapshot without history, patch and clean verification
+Paths: `runner/`
+Accepted when: a test finds no git history in the agent-visible workspace. After the run the runner copies the agent's changes out as a patch, applies it to a clean snapshot and runs the verifier there with no network.
 
 ## BB-6 Command line
 Paths: `crates/bb-cli`
@@ -28,7 +36,7 @@ Accepted when: `run`, `replay` and `compare` work end to end on the BB-7 fixture
 
 ## BB-7 First task fixture
 Paths: `tasks/001/`
-Accepted when: one real task has a full context file, one edited version and a hidden verifier, with authoring time logged.
+Accepted when: one real task has a full context file, one edited version and a hidden verifier, with authoring time logged. The rule that picked the removed section is written down before any run. The verifier fails on the original code and passes on the reference solution, and both checks are recorded.
 
 ## BB-8 Pilot report
 Paths: `docs/pilot.md`
