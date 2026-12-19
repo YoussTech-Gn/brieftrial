@@ -7,3 +7,10 @@ publish = false
 
 [lints]
 workspace = true
+
+[dependencies]
+bb-record = { path = "../bb-record" }
+
+[dev-dependencies]
+serde_json = "1.0.157"
+tempfile = "3.27.0"
