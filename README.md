@@ -8,7 +8,7 @@ Teams write files like `AGENTS.md` to guide coding agents, then edit them on gut
 
 ## What it does
 
-1. **Runs a real task.** An agent fixes a real bug in an isolated container. A hidden checker decides pass or fail. The agent never sees the checker, the reference fix, or the git history.
+1. **Runs a real task.** A scripted stand-in for an agent fixes a real bug in an isolated container; a live model is not wired in yet. A hidden checker decides pass or fail. The agent never sees the checker, the reference fix, or the git history.
 2. **Changes one thing.** The same task runs with the full instruction file, with one section removed, or with no file.
 3. **Records once, replays forever.** Every exchange with the model is saved. A replay gives the same result byte for byte, with no new model spend.
 4. **Catches drift.** If anything meaningful differs from the recording, replay stops at the first turn that changed and names it.
