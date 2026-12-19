@@ -6,11 +6,9 @@
 //! cannot vary between replays.
 //!
 //! A request matches the recorded one when the fields named in
-//! `docs/contract.md` are equal. Two things in that list are not covered yet,
-//! because the recording does not store them (task BB-2b):
-//!
-//! - generation parameters: a change in temperature or similar is not detected;
-//! - the agent configuration is not part of a request and is not compared here.
+//! `docs/contract.md` are equal, generation parameters included. A changed,
+//! added or missing parameter stops replay and the mismatch names it. The agent
+//! configuration is not part of a request and is not compared here.
 //!
 //! Request IDs and harness timestamps are not fields of [`bb_record::Request`],
 //! so they take no part in matching. They are the only fields the contract

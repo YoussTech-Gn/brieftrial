@@ -1,16 +1,16 @@
 use std::fmt;
 
-use bb_record::{Message, Request, ToolLink};
+use bb_record::{GenerationParameters, Message, Request, ToolLink};
 
 use crate::error::Mismatch;
 
 /// Request fields that decide a match, in the order they are checked.
 ///
-/// Generation parameters sit between model and context in the contract. They
-/// are absent here until the recording stores them.
+/// Generation parameters sit between model and context, as in the contract.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     Model,
+    GenerationParameters,
     Context,
     Messages,
     Tools,
@@ -22,6 +22,7 @@ impl fmt::Display for Field {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Field::Model => "model",
+            Field::GenerationParameters => "generation parameters",
             Field::Context => "context",
             Field::Messages => "messages",
             Field::Tools => "tools",
@@ -82,6 +83,20 @@ fn shapes(messages: &[Message]) -> Vec<(usize, Shape<'_>)> {
     out
 }
 
+/// The first parameter name, in sorted order, whose value differs, is added or
+/// is missing. Values are compared as JSON, so `1` and `1.0` differ.
+fn first_parameter_difference<'a>(
+    recorded: &'a GenerationParameters,
+    incoming: &'a GenerationParameters,
+) -> Option<&'a str> {
+    recorded
+        .keys()
+        .chain(incoming.keys())
+        .filter(|key| recorded.get(*key) != incoming.get(*key))
+        .map(String::as_str)
+        .min()
+}
+
 fn link_of<'r>(req: &'r Request, id: &str) -> Option<&'r ToolLink> {
     req.tool_links.iter().find(|l| l.call_id == id)
 }
@@ -105,6 +120,15 @@ pub(crate) fn first_difference(
 
     if recorded.model != incoming.model {
         return stop(Field::Model, "model".to_owned());
+    }
+    if let Some(name) = first_parameter_difference(
+        &recorded.generation_parameters,
+        &incoming.generation_parameters,
+    ) {
+        return stop(
+            Field::GenerationParameters,
+            format!("generation_parameters.{name}"),
+        );
     }
     if recorded.context != incoming.context {
         return stop(Field::Context, "context".to_owned());
