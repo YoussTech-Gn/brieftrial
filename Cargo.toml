@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# `runner/` declares its own workspace, so it cannot be a member here.
+# CI runs fmt, clippy and tests for it separately.
+exclude = ["runner"]
 
 [workspace.package]
 edition = "2024"
