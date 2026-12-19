@@ -61,3 +61,7 @@ Accepted when: it shows criteria 1 to 4 of `docs/contract.md` on the BB-7 fixtur
 ## DOC-1 README reflects what exists
 Paths: `README.md`
 Accepted when: every command in it was run and works, every claim matches merged code, and open limits are listed.
+
+## BB-8b Harness check after the patch fix
+Paths: `docs/harness-check.md`
+Accepted when: the report says the timestamp defect is fixed on `main`, names the fixing commit, and shows two runs on `main` giving byte-identical recordings and the same hash.

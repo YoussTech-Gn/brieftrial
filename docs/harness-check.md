@@ -4,7 +4,7 @@ Written by the same assistant that wrote the command line; not an independent ch
 
 No live recording was made. Every command below used the scripted fake model. Spend was zero.
 
-The command list was committed before these commands were run, and before any file under `crates/bb-cli` was opened for this task. The fixture is `tasks/001/` on `main` at commit `831cd7a`. Output was written under a temporary directory that is not committed.
+The command list was committed before these commands were run, and before any file under `crates/bb-cli` was opened for this task. The fixture is `tasks/001/` on `main` at commit `831cd7a`. Output was written under a temporary directory that is not committed. The stable hashes quoted below come from that commit. A later runner fix changed the recorded patch, so a run on current `main` prints a different hash; see the end of Criterion 1.
 
 Each section separates what was verified by running, what was read in documentation, and what is assumed.
 
@@ -85,7 +85,9 @@ This shows criterion 1 for one scripted recording of the baseline condition. It 
 
 A second `bb run` of the same fixture and condition, made later in the same check, printed stable hash `9b5390a244a1e5b7ff32acfad998fec19c3aebe49e24e65ed4986eb49255b8a3`. The two recordings were not byte-identical. Their `final_patch` text differed in the unified-diff timestamps, for example `2026-12-19 09:13:42.206718608 +0000` and `2026-12-19 09:13:57.434621116 +0000`. After those timestamp fields were removed, the two patches were equal. Criterion 1 asks for two replays of one recording, not for two separate runs to share a hash.
 
-That difference is a harness defect, not noise to accept. The contract keeps timestamps out of the stable result, but the patch timestamps reach it through the recording identity: `runner/src/verify.rs` runs `diff -ruN`, which prints file modification times, and the patch is part of the recording that is hashed. The review confirmed it on `main` at `831cd7a`: two runs of a script that changes nothing (empty patch) gave the same stable hash, `fbd4de78…`, while the default script gave a different hash on every run. The fix is a separate change to the runner on branch `fix/stable-patch-headers`, outside this report's paths; with it, two default runs gave byte-identical recordings.
+That difference is a harness defect, not noise to accept. The contract keeps timestamps out of the stable result, but the patch timestamps reach it through the recording identity: `runner/src/verify.rs` runs `diff -ruN`, which prints file modification times, and the patch is part of the recording that is hashed. The review confirmed it on `main` at `831cd7a`: two runs of a script that changes nothing (empty patch) gave the same stable hash, `fbd4de78…`, while the default script gave a different hash on every run. The fix is a separate change to the runner, outside this report's paths, merged as `f9dc2e5` ("fix(runner): give the same change the same patch on every run").
+
+Re-checked after that fix, on `main` at `6275fab`: two `bb run` commands of `tasks/001` with condition `baseline`, one second apart, both printed `outcome: pass` and stable hash `6b03c3549a0939137061d76119edd49b13f2f52d7e23a64267759302d6247e55`, and `cmp` found the two `recording.json` files byte-identical. The hashes quoted earlier in this section were produced before the fix and no longer match a run on `main`.
 
 ## Criterion 2
 
