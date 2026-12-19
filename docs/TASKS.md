@@ -18,6 +18,10 @@ Accepted when: a recording stores the model identifier, generation parameters, a
 Paths: `crates/bb-replay`
 Accepted when: replay serves recorded model responses and tool results, nothing runs live, and a changed request field listed in `docs/contract.md` stops replay at that turn and names the field. Request IDs and timestamps created by the harness do not cause a mismatch.
 
+## BB-3b Match generation parameters
+Paths: `crates/bb-replay`
+Accepted when: a changed generation parameter in a request stops replay at that turn and names the field, using the parameters BB-2b records.
+
 ## BB-4 Stable result and run record
 Paths: `crates/bb-report`
 Accepted when: two replays of one recording produce byte-identical stable results while their run records differ in timing; the hash is SHA-256 over canonical JSON of the fields in `docs/contract.md`; no timing, spend or harness-version field enters it. Outcome is one of pass, fail, error.
