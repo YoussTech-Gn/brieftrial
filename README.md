@@ -117,3 +117,11 @@ Verified by running, on 19 December 2026, from this repository, with `rustc 1.10
 Read in the repository: the crate list, `crates/bb-cli/src/main.rs`, `crates/bb-cli/src/text.rs`, `runner/src/lib.rs`, `runner/src/container.rs`, `docs/contract.md`, `docs/DESIGN.md`, `docs/TASKS.md`, `docs/harness-check.md`, `tasks/001/README.md`, and `.github/workflows/ci.yml`.
 
 Assumed: nothing outside this repository. No live model call was made.
+
+## License
+
+Copyright 2026 YoussTech-Gn.
+
+Licensed under the Apache License, Version 2.0 ([LICENSE](LICENSE) or <https://www.apache.org/licenses/LICENSE-2.0>).
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this work, as defined in the Apache-2.0 license, shall be licensed as above, without any additional terms or conditions.
