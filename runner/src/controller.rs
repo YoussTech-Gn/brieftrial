@@ -19,21 +19,34 @@ pub struct Task {
     pub prompt: String,
     pub model_name: String,
     pub agent_bin: PathBuf,
+    /// Hidden verifier, run after the patch is applied to a clean snapshot.
+    /// `None` leaves verification to the caller.
+    pub verifier: Option<PathBuf>,
 }
 
 pub struct RunOutcome {
     pub visible_files: Vec<String>,
     pub requests: Vec<ModelRequest>,
+    /// Unified diff of the agent's changes against the snapshot.
+    pub patch: String,
+    pub verification: Option<crate::verify::Verification>,
 }
 
-/// Copies the task workspace into `destination`. The verifier is not copied.
+/// Copies the task workspace into `destination`. Git history and the verifier
+/// are not copied: the agent must not recover a later fix from `.git`.
 pub fn prepare_workspace(source: &Path, destination: &Path) -> Result<(), Error> {
     copy_dir(source, destination)
 }
 
 /// Runs the agent in an isolated container. The model is called only on the host.
+///
+/// After the agent stops, its changes are copied out as a patch, applied to a
+/// clean copy of the snapshot, and, when a verifier is given, checked there
+/// with no network.
 pub fn run_task(task: &Task, model: &mut dyn Model) -> Result<RunOutcome, Error> {
+    strip_git_history(&task.workspace)?;
     write_task_inputs(task)?;
+    let snapshot = Snapshot::capture(&task.workspace)?;
 
     let socket_dir = SocketDir::create()?;
     let socket_path = socket_dir.path.join("controller.sock");
@@ -122,9 +135,21 @@ pub fn run_task(task: &Task, model: &mut dyn Model) -> Result<RunOutcome, Error>
         )));
     }
 
+    let patch = snapshot.patch_against(&task.workspace)?;
+    let verification = match &task.verifier {
+        Some(verifier) => Some(crate::verify::apply_and_verify(
+            snapshot.path(),
+            &patch,
+            verifier,
+        )?),
+        None => None,
+    };
+
     Ok(RunOutcome {
         visible_files,
         requests,
+        patch,
+        verification,
     })
 }
 
@@ -259,6 +284,9 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), Error> {
             path: source.to_path_buf(),
             source: source_error,
         })?;
+        if entry.file_name() == ".git" {
+            continue;
+        }
         let from = entry.path();
         let to = destination.join(entry.file_name());
         let file_type = entry.file_type().map_err(|source_error| Error::Io {
@@ -280,4 +308,35 @@ fn copy_dir(source: &Path, destination: &Path) -> Result<(), Error> {
         }
     }
     Ok(())
+}
+
+fn strip_git_history(workspace: &Path) -> Result<(), Error> {
+    let git = workspace.join(".git");
+    if git.is_dir() {
+        fs::remove_dir_all(&git).map_err(|source| Error::Io { path: git, source })?;
+    } else if git.is_file() {
+        fs::remove_file(&git).map_err(|source| Error::Io { path: git, source })?;
+    }
+    Ok(())
+}
+
+/// A copy of the workspace taken before the agent runs.
+struct Snapshot {
+    dir: SocketDir,
+}
+
+impl Snapshot {
+    fn capture(workspace: &Path) -> Result<Self, Error> {
+        let dir = SocketDir::create()?;
+        copy_dir(workspace, &dir.path)?;
+        Ok(Self { dir })
+    }
+
+    fn path(&self) -> &Path {
+        &self.dir.path
+    }
+
+    fn patch_against(&self, workspace: &Path) -> Result<String, Error> {
+        crate::verify::diff(self.path(), workspace)
+    }
 }

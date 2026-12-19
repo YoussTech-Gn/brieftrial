@@ -9,12 +9,14 @@ mod controller;
 mod error;
 mod model;
 pub mod protocol;
+mod verify;
 
 pub use container::{Container, list_visible_files};
 pub use controller::{RunOutcome, Task, prepare_workspace, run_task};
 pub use error::Error;
 pub use model::{Model, ScriptedModel};
 pub use protocol::{Message, ModelRequest, ModelResponse, ToolCall};
+pub use verify::{Verification, apply_and_verify};
 
 /// Model-access path recorded for this runner.
 pub const MODEL_ACCESS: &str = "host-side controller";
