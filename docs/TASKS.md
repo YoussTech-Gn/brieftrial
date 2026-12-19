@@ -53,3 +53,7 @@ Accepted when: it shows paired task outcomes for both conditions, live cost, aut
 ## BB-8a Harness check report
 Paths: `docs/harness-check.md`
 Accepted when: it shows criteria 1 to 4 of `docs/contract.md` on the BB-7 fixture with a scripted fake model, with the commands and their output, and states that no live recording was made.
+
+## DOC-1 README reflects what exists
+Paths: `README.md`
+Accepted when: every command in it was run and works, every claim matches merged code, and open limits are listed.
