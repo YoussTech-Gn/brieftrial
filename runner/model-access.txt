@@ -1,0 +1,3 @@
+host-side controller
+
+The agent runs in an isolated container and reaches the model only through the controller on the host. The container network is disabled. Development and tests use a scripted fake model that returns fixed responses, with no network and no spend.
