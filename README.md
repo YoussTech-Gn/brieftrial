@@ -1,122 +1,101 @@
 # briefbench
 
-Measures whether a context file (the instructions an agent reads before it works) changes how a coding agent performs on real tasks. Model exchanges are recorded once and replayed offline, so a comparison can be reproduced without new model spend.
+**Does the instruction file you give a coding agent actually help? briefbench measures it, and anyone can replay the result offline for free.**
 
-No live recording exists. Every run recorded in this repository used the scripted fake model. BB-8 stays blocked on the owner's model and spending cap.
+## Why it exists
 
-## What a replay proves
+Teams write files like `AGENTS.md` to guide coding agents, then edit them on gut feeling. Nobody can show whether a section helps, and live model runs are too costly to repeat for every check. briefbench turns that guess into a test you can rerun.
 
-A replay proves that, given the same recorded exchanges, the harness computes the same stable result. It does not prove that the model would answer the same way live, and it does not measure the effect of an instruction that was not recorded. Each experimental condition is recorded live; replaying one recording many times is still one observation.
+## What it does
 
-## What exists
+1. **Runs a real task.** An agent fixes a real bug in an isolated container. A hidden checker decides pass or fail. The agent never sees the checker, the reference fix, or the git history.
+2. **Changes one thing.** The same task runs with the full instruction file, with one section removed, or with no file.
+3. **Records once, replays forever.** Every exchange with the model is saved. A replay gives the same result byte for byte, with no new model spend.
+4. **Catches drift.** If anything meaningful differs from the recording, replay stops at the first turn that changed and names it.
 
-| Path | Purpose |
-| --- | --- |
-| `crates/bb-record` | capture model exchanges, generation parameters, agent configuration and the final patch |
-| `crates/bb-replay` | serve a recording, stop at the first divergent turn and name the field |
-| `crates/bb-report` | stable result (hashed) and run record (timing, spend) |
-| `crates/bb-cli` | the `bb` command line: `run`, `replay` and `compare` |
-| `runner/` | isolated task container, host-side model controller, patch and clean verification |
-| `tasks/001/` | first task fixture, with a hidden verifier and a reference solution |
-| `docs/contract.md` | experiment contract |
-| `docs/harness-check.md` | BB-8a scripted check of the public command line |
-| `docs/DESIGN.md` | design and the open owner decisions |
-| `docs/TASKS.md` | task list |
+## Quick start
 
-`bb run` uses the scripted fake model. A live model name is refused. The default script is `crates/bb-cli/scripts/001.json`. Without `--task-revision`, the task revision is the last commit that touched the task directory.
+You need Rust 1.85 or newer, Docker, the `x86_64-unknown-linux-musl` target and a musl linker (`musl-tools` on Debian or Ubuntu). Commands below run on Linux.
 
-`runner/` is its own Cargo workspace. The command line builds the agent binary for `x86_64-unknown-linux-musl` and runs the task in Docker with image `alpine:3.21`.
-
-## How to run it
-
-The workspace `Cargo.toml` declares `rust-version = "1.85"`. See Verification for the toolchain that ran the commands below. `bb run` needs Docker, the `x86_64-unknown-linux-musl` target, and a musl linker.
-
-```
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo fmt --manifest-path runner/Cargo.toml --all --check
-cargo clippy --manifest-path runner/Cargo.toml --all-targets -- -D warnings
-cargo test --manifest-path runner/Cargo.toml
-```
-
-Build the command line, then show its usage:
-
-```
+```sh
+rustup target add x86_64-unknown-linux-musl
 cargo build -p bb-cli
-target/debug/bb
 ```
 
-`target/debug/bb` with no arguments exits 1 and prints the usage for `run`, `replay` and `compare`.
+Run the first task, replay it twice, and compare:
 
-A scripted baseline run of the first fixture, two replays of that recording, and a comparison:
-
-```
+```sh
 WORKDIR=$(mktemp -d)
 target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/run"
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-a"
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/replay-b"
-target/debug/bb compare "$WORKDIR/replay-a/report.json" "$WORKDIR/replay-b/report.json"
+target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/a"
+target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition baseline --out "$WORKDIR/b"
+target/debug/bb compare "$WORKDIR/a/report.json" "$WORKDIR/b/report.json"
 ```
 
-The run printed `scripted fake model: no live model call` and `outcome: pass`. Both replays printed the same stable hash as the run. `compare` printed `stable results match: yes` and exited 0. Cargo also writes a `Finished` line to standard error during `bb run`. That line is not part of the `bb` result.
+You should see `outcome: pass`, the same `stable hash` three times, and `stable results match: yes`.
 
-Replaying the baseline recording against the edited context file:
+Now replay that recording with one section of the instruction file removed:
 
-```
-target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/replay-edited"
-```
-
-This exited 1 and printed `replay stopped at turn 0: context differs (context)`.
-
-A live model name is refused:
-
-```
-target/debug/bb run --task tasks/001 --condition baseline --out "$WORKDIR/live" --model live
+```sh
+target/debug/bb replay --recording "$WORKDIR/run/recording.json" --task tasks/001 --condition edited --out "$WORKDIR/edited"
 ```
 
-This exited 1 and printed `model live is refused: run uses the scripted fake model and makes no live model call`.
+It stops with `replay stopped at turn 0: context differs (context)`. The harness noticed the change.
 
-`scripts/harness-check.sh` runs all of the above, plus a second `bb run` whose recording must be byte-identical to the first, and fails on any difference. CI runs it in the `harness` job.
+Run `target/debug/bb` with no arguments to see every option.
 
-The fixture's own check that the verifier fails on the original code and passes on the reference solution:
+## Status
 
-```
+Early. The harness works end to end. The experiment itself has not started.
+
+**Works today**
+
+- Run, replay and compare from the command line.
+- Two runs of the same task give byte-identical recordings.
+- The first real task, `tasks/001/`, comes from the `comex/rust-shlex` crate. Its checker fails on the original code and passes on the upstream fix.
+- The agent's tools cannot see `.git`, the checker, or the reference fix.
+
+**Not yet**
+
+- No live model has been run. Every run so far uses a scripted fake model, and `bb run` refuses a live model name. The model and spending cap are still open decisions.
+- There is one task. One task cannot show whether an instruction section matters.
+- The turn limit and time limit are recorded as `0` and are not yet stored in the task.
+- `bb compare` prints `stable results match: no` when results differ, but still exits `0`.
+
+## How it is tested
+
+Every change runs in CI:
+
+- formatting, lint (`clippy -D warnings`) and unit tests for the main workspace and for `runner/`;
+- an end-to-end check, `scripts/harness-check.sh`, that runs the task twice, replays it, and fails on any byte of difference;
+- runner tests for isolation, no git history, and a checker that runs with no network.
+
+Run the same checks locally:
+
+```sh
+cargo test --workspace
+cargo test --manifest-path runner/Cargo.toml
+scripts/harness-check.sh
 tasks/001/scripts/check_fixture.sh
 ```
 
-This exited 0 and printed `fixture check: ok`.
+## Project layout
 
-## Open limits
+```text
+crates/bb-cli      the bb command: run, replay, compare
+crates/bb-record   saves model exchanges, settings and the final patch
+crates/bb-replay   serves a recording and reports the first difference
+crates/bb-report   the stable result (hashed) and the run record (time, spend)
+runner/            isolated task container and clean verification
+tasks/001/         first task, with hidden checker and reference fix
+docs/              experiment contract, design, harness check, task list
+```
 
-- No live recording exists. BB-8 is blocked on the owner's model and spending cap. `docs/contract.md` and `docs/DESIGN.md` still list those two decisions as pending, with N and k. The first fixture is recorded there as `tasks/001/`.
-- `docs/harness-check.md` shows contract criteria 1, 2 and 4 through the public command line. Criterion 3 is shown in part: the agent's tools see no `.git`, `verifier/` or `reference/`. Container-wide isolation is covered only by runner tests on synthetic fixtures.
-- `bb run` records `turn_limit` 0 and `wall_clock_timeout_ms` 0. The contract says those values are fixed for the experiment. They are not stored in the fixture.
-- `bb compare` exits 0 when the two stable hashes differ. It prints `stable results match: no`.
-- Live recordings stay out of git. `.gitignore` lists `/recordings/live/`.
-- One task and a scripted fake model cannot show whether the removed context section matters.
+Start with [docs/contract.md](docs/contract.md) for the rules of the experiment and [docs/harness-check.md](docs/harness-check.md) for the full end-to-end check.
 
-## Verification
+## Contributing
 
-Verified by running, on 19 December 2026, from this repository, with `rustc 1.100.1`, `cargo 1.100.1`, Docker 29.1.3, and the `x86_64-unknown-linux-musl` target installed:
-
-- `cargo fmt --all --check` exited 0.
-- `cargo clippy --workspace --all-targets -- -D warnings` exited 0.
-- `cargo test --workspace` exited 0. `bb-cli` ran 6 tests. `bb-record` ran 9 tests. `bb-replay` ran 11 generation-parameter tests and 17 replay tests. `bb-report` ran 13 tests.
-- The three runner commands above each exited 0. Runner tests included the isolation test, the no-git-history test, the clean no-network verifier test, and the test that the same change gives the same patch at different times.
-- `cargo build -p bb-cli` exited 0.
-- `target/debug/bb` with no arguments exited 1 and printed the usage text above.
-- Two `bb run` commands of `tasks/001` with condition `baseline`, one second apart, both exited 0 with outcome `pass` and stable hash `6b03c3549a0939137061d76119edd49b13f2f52d7e23a64267759302d6247e55`. The two `recording.json` files were byte-identical.
-- Two `bb replay` commands of the first recording both exited 0 with that same hash. `bb compare` of the two replay reports printed `stable results match: yes` and exited 0. The two `stable` objects were equal. The two `run` objects differed in timing.
-- `bb replay` of that recording against condition `edited` exited 1 with `replay stopped at turn 0: context differs (context)`.
-- `bb run` with `--model live` exited 1 with the refusal text above.
-- `bb run` with condition `none` exited 0 and outcome `pass`.
-- `bb compare` of the baseline replay report and the edited run report exited 0 and printed `stable results match: no`.
-- `tasks/001/scripts/check_fixture.sh` exited 0. The original code failed the verifier and the reference solution passed it.
-
-Read in the repository: the crate list, `crates/bb-cli/src/main.rs`, `crates/bb-cli/src/text.rs`, `runner/src/lib.rs`, `runner/src/container.rs`, `docs/contract.md`, `docs/DESIGN.md`, `docs/TASKS.md`, `docs/harness-check.md`, `tasks/001/README.md`, and `.github/workflows/ci.yml`.
-
-Assumed: nothing outside this repository. No live model call was made.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Open work is listed in [docs/TASKS.md](docs/TASKS.md).
 
 ## License
 
