@@ -12,13 +12,14 @@ Compare a full context file against an edited version on a real coding task, jud
 
 ## Open decisions (owner)
 
-1. Model access: a host-side controller, or a narrow proxy channel into the isolated container. Test the proxy channel before committing to it; an isolated container network has only loopback.
-2. Primary comparison and multiple-comparison method, declared before any ranking of conditions.
-3. Pilot spend ceiling, and how concurrent calls reserve budget before they start.
+1. Model used for live recording.
+2. Pilot spend ceiling, and how concurrent calls reserve budget before they start.
+
+Defaults for the rest (host-side controller, one declared primary comparison) are in `docs/contract.md`.
 
 ## Experiment contract
 
-The first deliverable is `docs/contract.md`, one page: baseline and edited condition, hidden verifier, stable hash fields, model-access boundary, pilot spend ceiling. See task BB-1.
+The first deliverable is `docs/contract.md`, one page: conditions, hidden verifier, stable hash fields, model-access boundary. The model and spend ceiling are pending there. See task BB-1.
 
 ## First milestone
 

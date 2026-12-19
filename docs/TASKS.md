@@ -4,7 +4,7 @@ Each task lists the paths it may touch and how it is accepted.
 
 ## BB-1 Experiment contract
 Paths: `docs/contract.md`
-Accepted when: the owner approves a one-page contract naming baseline and edited condition, hidden verifier, stable hash fields, model-access boundary and pilot spend ceiling.
+Accepted when: the owner approves a one-page contract naming baseline and edited condition, hidden verifier, stable hash fields and model-access boundary. The model and pilot spend ceiling stay pending in the contract; live recording waits for them, and the other tasks do not.
 
 ## BB-2 Recording format and recorder
 Paths: `crates/bb-record`
@@ -20,7 +20,7 @@ Accepted when: two replays of one recording produce byte-identical stable result
 
 ## BB-5 Isolated task runner
 Paths: `runner/`
-Accepted when: a test lists the filesystem the agent can see and finds no verifier files. Records the chosen model-access path from BB-1.
+Accepted when: a test lists the filesystem the agent can see and finds no verifier files. Uses the host-side controller from `docs/contract.md`.
 
 ## BB-6 Command line
 Paths: `crates/bb-cli`
