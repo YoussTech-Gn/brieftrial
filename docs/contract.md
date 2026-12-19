@@ -83,7 +83,10 @@ Development and tests use a scripted fake model server that returns fixed respon
 
 - Model used for live recording.
 - Pilot spend ceiling, and how concurrent calls reserve budget before they start.
-- Source repository and task for the first fixture, and its license.
 - N and k for the first comparison after the harness test.
 
-Live recording starts only after the first three are written here.
+Live recording starts only after the model and the spend ceiling are written here.
+
+## First fixture
+
+`tasks/001/`, accepted into `main` with BB-7: `comex/rust-shlex`, license `MIT OR Apache-2.0`, task commit `fde8a71f70e6464f18f56fba5b276101c50c87fe`. `tasks/001/SOURCE.md` has the details. The owner can still replace it before the first live recording.

@@ -89,7 +89,7 @@ This exited 0 and printed `fixture check: ok`.
 
 ## Open limits
 
-- No live recording exists. BB-8 is blocked on the owner's model and spending cap. `docs/contract.md` and `docs/DESIGN.md` still list those two decisions as pending, with the source repository and N and k.
+- No live recording exists. BB-8 is blocked on the owner's model and spending cap. `docs/contract.md` and `docs/DESIGN.md` still list those two decisions as pending, with N and k. The first fixture is recorded there as `tasks/001/`.
 - `docs/harness-check.md` shows contract criteria 1, 2 and 4 through the public command line. Criterion 3 is shown in part: the agent's tools see no `.git`, `verifier/` or `reference/`. Container-wide isolation is covered only by runner tests on synthetic fixtures.
 - `bb run` records `turn_limit` 0 and `wall_clock_timeout_ms` 0. The contract says those values are fixed for the experiment. They are not stored in the fixture.
 - `bb compare` exits 0 when the two stable hashes differ. It prints `stable results match: no`.

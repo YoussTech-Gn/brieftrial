@@ -14,8 +14,9 @@ Compare a full context file against an edited version on a real coding task, jud
 
 1. Model used for live recording.
 2. Pilot spend ceiling, and how concurrent calls reserve budget before they start.
-3. Source repository, task and license for the first fixture.
-4. N (tasks) and k (runs per condition) for the first comparison.
+3. N (tasks) and k (runs per condition) for the first comparison.
+
+The first fixture is `tasks/001/` (`comex/rust-shlex`, `MIT OR Apache-2.0`), accepted with BB-7 and recorded in `docs/contract.md`.
 
 Defaults for the rest (host-side controller, one declared primary comparison, replay from the recording) are in `docs/contract.md`.
 

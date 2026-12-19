@@ -6,6 +6,10 @@ Each task lists the paths it may touch and how it is accepted.
 Paths: `docs/contract.md`
 Accepted when: the owner approves a one-page contract naming baseline and edited condition, hidden verifier, stable hash fields and model-access boundary. The model and pilot spend ceiling stay pending in the contract; live recording waits for them, and the other tasks do not.
 
+## BB-1b Record the first fixture in the contract
+Paths: `docs/contract.md`, `docs/DESIGN.md`, `README.md`
+Accepted when: the contract and design no longer list the first fixture's source as pending, name `tasks/001/` with its repository, license and task commit, and leave the model, spend ceiling, N and k pending.
+
 ## BB-2 Recording format and recorder
 Paths: `crates/bb-record`
 Accepted when: a recorded exchange round-trips through storage unchanged, and the stored request keeps the link between each tool call and its result.
