@@ -5,11 +5,37 @@ use serde_json::Value;
 
 use crate::Error;
 
-/// One stored recording: every exchange captured for a run, in order.
+/// Named generation parameters sent with every model call in a run.
+///
+/// The map is open: a provider may add a parameter this crate does not know.
+/// Keys are stored in order so two equal recordings serialize the same way.
+pub type GenerationParameters = BTreeMap<String, Value>;
+
+/// Agent configuration fixed for one run and identical across conditions.
+///
+/// The experiment contract names the tool set, turn limit, wall-clock timeout,
+/// model and generation parameters. Those are the fields stored here.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AgentConfiguration {
+    pub tools: Vec<String>,
+    pub turn_limit: u32,
+    pub wall_clock_timeout_ms: u64,
+    pub model: String,
+    pub generation_parameters: GenerationParameters,
+}
+
+/// One stored recording: the run metadata and every exchange, in order.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Recording {
     pub format: String,
     pub version: u32,
+    /// Model identifier for the run. Empty on a version-1 recording, which
+    /// stored the model only on each request.
+    pub model: String,
+    pub generation_parameters: GenerationParameters,
+    pub agent_configuration: AgentConfiguration,
+    /// Unified diff of the agent's changes. Empty until the run finishes.
+    pub final_patch: String,
     pub exchanges: Vec<Exchange>,
 }
 
@@ -18,6 +44,10 @@ impl Recording {
         Self {
             format: crate::FORMAT.to_owned(),
             version: crate::VERSION,
+            model: String::new(),
+            generation_parameters: GenerationParameters::new(),
+            agent_configuration: AgentConfiguration::default(),
+            final_patch: String::new(),
             exchanges: Vec::new(),
         }
     }

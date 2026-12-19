@@ -1,5 +1,6 @@
 use bb_record::{
-    Exchange, Message, Recorder, Recording, Request, Response, ToolCall, ToolDefinition, load, save,
+    AgentConfiguration, Exchange, GenerationParameters, Message, Recorder, Recording, Request,
+    Response, ToolCall, ToolDefinition, load, save,
 };
 use serde_json::json;
 
@@ -204,4 +205,83 @@ fn a_stored_link_that_disagrees_with_the_messages_is_rejected() {
         err.to_string().contains("tool links"),
         "error should say the links do not match, got {err}"
     );
+}
+
+fn sample_generation() -> GenerationParameters {
+    let mut parameters = GenerationParameters::new();
+    parameters.insert("temperature".to_owned(), json!(0));
+    parameters.insert("seed".to_owned(), json!(7));
+    parameters
+}
+
+fn sample_agent() -> AgentConfiguration {
+    AgentConfiguration {
+        tools: vec!["read_file".to_owned(), "write_file".to_owned()],
+        turn_limit: 20,
+        wall_clock_timeout_ms: 600_000,
+        model: "scripted-model".to_owned(),
+        generation_parameters: sample_generation(),
+    }
+}
+
+#[test]
+fn a_recording_stores_run_metadata_and_the_final_patch_and_loads_back_equal() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let path = dir.path().join("recording.json");
+
+    let mut recorder = Recorder::create(&path);
+    recorder
+        .set_run("scripted-model", sample_generation(), sample_agent())
+        .expect("store run metadata");
+    recorder
+        .record(sample_request(), sample_response())
+        .expect("record exchange");
+    recorder
+        .set_final_patch("diff --git a/src/lib.rs b/src/lib.rs\n")
+        .expect("store final patch");
+
+    let loaded = load(&path).expect("load recording");
+    assert_eq!(loaded.version, bb_record::VERSION);
+    assert_eq!(loaded.model, "scripted-model");
+    assert_eq!(loaded.generation_parameters, sample_generation());
+    assert_eq!(loaded.agent_configuration, sample_agent());
+    assert_eq!(loaded.final_patch, "diff --git a/src/lib.rs b/src/lib.rs\n");
+    assert_eq!(loaded.exchanges.len(), 1);
+    assert_eq!(loaded.exchanges[0].request, sample_request());
+
+    let again = dir.path().join("recording-again.json");
+    save(&again, &loaded).expect("save loaded recording");
+    assert_eq!(load(&again).expect("reload recording"), loaded);
+}
+
+#[test]
+fn a_version_1_recording_still_loads() {
+    let dir = tempfile::tempdir().expect("temp dir");
+    let path = dir.path().join("legacy.json");
+    let request = sample_request();
+    let response = sample_response();
+    let legacy = json!({
+        "format": "briefbench-recording",
+        "version": 1,
+        "exchanges": [{
+            "request": request,
+            "response": response,
+        }],
+    });
+    std::fs::write(
+        &path,
+        serde_json::to_vec_pretty(&legacy).expect("legacy JSON"),
+    )
+    .expect("write legacy recording");
+
+    let loaded = load(&path).expect("version 1 still loads");
+    assert_eq!(loaded.format, "briefbench-recording");
+    assert_eq!(loaded.version, 1);
+    assert_eq!(loaded.model, "scripted-model");
+    assert!(loaded.generation_parameters.is_empty());
+    assert_eq!(loaded.agent_configuration, AgentConfiguration::default());
+    assert!(loaded.final_patch.is_empty());
+    assert_eq!(loaded.exchanges.len(), 1);
+    assert_eq!(loaded.exchanges[0].request, request);
+    assert_eq!(loaded.exchanges[0].response, response);
 }

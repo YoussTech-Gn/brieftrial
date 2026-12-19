@@ -1,7 +1,9 @@
 use std::path::{Path, PathBuf};
 
 use crate::Error;
-use crate::format::{Exchange, Recording, Request, Response};
+use crate::format::{
+    AgentConfiguration, Exchange, GenerationParameters, Recording, Request, Response,
+};
 use crate::store::{load, save};
 
 /// Appends exchanges to one recording file as they happen.
@@ -32,6 +34,25 @@ impl Recorder {
 
     pub fn recording(&self) -> &Recording {
         &self.recording
+    }
+
+    /// Stores the run metadata and writes the recording before returning.
+    pub fn set_run(
+        &mut self,
+        model: impl Into<String>,
+        generation_parameters: GenerationParameters,
+        agent_configuration: AgentConfiguration,
+    ) -> Result<(), Error> {
+        self.recording.model = model.into();
+        self.recording.generation_parameters = generation_parameters;
+        self.recording.agent_configuration = agent_configuration;
+        save(&self.path, &self.recording)
+    }
+
+    /// Stores the final patch and writes the recording before returning.
+    pub fn set_final_patch(&mut self, patch: impl Into<String>) -> Result<(), Error> {
+        self.recording.final_patch = patch.into();
+        save(&self.path, &self.recording)
     }
 
     /// Stores one exchange and writes the recording before returning.

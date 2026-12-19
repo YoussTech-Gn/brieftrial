@@ -12,7 +12,8 @@ mod store;
 
 pub use error::Error;
 pub use format::{
-    Exchange, Message, Recording, Request, Response, ToolCall, ToolDefinition, ToolLink,
+    AgentConfiguration, Exchange, GenerationParameters, Message, Recording, Request, Response,
+    ToolCall, ToolDefinition, ToolLink,
 };
 pub use recorder::Recorder;
 pub use store::{load, save};
@@ -21,4 +22,7 @@ pub use store::{load, save};
 pub const FORMAT: &str = "briefbench-recording";
 
 /// Format version written into every recording file.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
+
+/// Oldest format version this crate still loads.
+pub const MIN_VERSION: u32 = 1;
